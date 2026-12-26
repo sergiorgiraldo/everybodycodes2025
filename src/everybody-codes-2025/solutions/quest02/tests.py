@@ -10,12 +10,12 @@ class Tests(unittest.TestCase):
         self.assertEqual(solution.pt1(input), "[357,862]", "Oops")
 
     def test_part2(self):
-        input = ""
-        self.assertEqual(solution.pt2(input), 0, "Oops")
+        input = "A=[35300,-64910]"
+        self.assertEqual(solution.pt2(input), 4076, "Oops")
 
     def test_part3(self):
-        input = ""
-        self.assertEqual(solution.pt3(input), 0, "Oops")
+        input = "A=[35300,-64910]"
+        self.assertEqual(solution.pt3(input), 406_954, "Oops")
 
     def test_sanity_check(self):
         self.assertEqual(1 + 1, 2, "Oops")
