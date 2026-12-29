@@ -18,6 +18,7 @@ class Solution(InputAsLinesSolution):
             for id, dna in (line.split(":") for line in input)
         ]
 
+    # see if a dragonduck can be a child of the parents
     def GetSimilarity(self, child, parents):
         matches = [0] * len(parents)
 
