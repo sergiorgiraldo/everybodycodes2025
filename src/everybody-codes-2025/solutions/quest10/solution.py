@@ -19,9 +19,9 @@ class Solution(InputAsLinesSolution):
             for x, char in enumerate(row)
         }
 
-        dragon_start = next(pos for pos, char in board.items() if char == "D")
-        sheeps = {p for p in board if board[p] == "S"}
-        hides = {p for p in board if board[p] == "#"}
+        dragon_start = next(position for position, char in board.items() if char == "D")
+        sheeps = {position for position in board if board[position] == "S"}
+        hides = {position for position in board if board[position] == "#"}
         
         return board, dragon_start, sheeps, hides
 
