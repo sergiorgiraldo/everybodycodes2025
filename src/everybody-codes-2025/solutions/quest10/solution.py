@@ -49,6 +49,7 @@ class Solution(InputAsLinesSolution):
                     visited.add(candidate)
                     queue.append((candidate, steps + 1))
 
+        # count visited sheeps
         sheeps = sum(board[position] == "S" for position in visited)
 
         return sheeps

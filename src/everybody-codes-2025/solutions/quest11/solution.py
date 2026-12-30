@@ -52,7 +52,7 @@ class Solution(InputAsLinesSolution):
                 return n + self.BalanceFlock(input)
 
     # Since the total number of ducks is divisible by the number of columns, the target number of ducks per column is:
-    # (assuming strictly ascending)
+    # 
     # > target = sum(input) // len(input)
     # > difference = abs(ducks - target)
     # > total_imbalance = sum(abs(ducks - target) for duck in input)
