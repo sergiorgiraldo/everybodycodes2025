@@ -13,12 +13,15 @@ class Solution(InputAsLinesSolution):
     def Parse(self, input):
         return [tuple(map(int,line.split("-"))) for line in input]
 
-    def GetDialValue(self, ranges, index):
-        for a,b in ranges:
+    def FindDialValue(self, ranges, index, reverse):
+        if reverse:
+            ranges = ranges[::-1]
+
+        for a, b in ranges:
             size = b - a + 1
 
             if index < size:
-                return a + index
+                return b - index if reverse else a + index
 
             index -= size
 
@@ -27,7 +30,7 @@ class Solution(InputAsLinesSolution):
 
         return b - a + 1
 
-    def TurnTheDial(self, input):
+    def TurnFirstDial(self, input):
         dial = [1] + input[::2] + input[1::2][::-1]
         
         return dial[2025 % len(dial)] #magic number from the puzzle
@@ -36,15 +39,29 @@ class Solution(InputAsLinesSolution):
         ranges = self.Parse(input)
 
         wheel_size = 1 + sum(map(self.GetRangeSize, ranges))
-        
-        target_position = turns % wheel_size 
+        target_position = turns % wheel_size
 
-        return self.GetDialValue(ranges[::2],target_position - 1) or self.GetDialValue(ranges[1::2], wheel_size - target_position - 1)
+        if target_position == 0:
+                return 1
+
+        forward_size = sum(map(self.GetRangeSize, ranges[::2]))
+
+        if target_position <= forward_size:
+            return self.FindDialValue(
+                ranges[::2], 
+                target_position - 1,
+                reverse=False)
+        else:
+            return self.FindDialValue(
+                ranges[1::2],
+                target_position - forward_size - 1,
+                reverse=True
+            )
 
     def pt1(self, input):
         self.debug(input)
 
-        return self.TurnTheDial(input)
+        return self.TurnFirstDial(input)
 
     def pt2(self, input):
         self.debug(input)
