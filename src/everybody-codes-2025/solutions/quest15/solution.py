@@ -191,8 +191,11 @@ class Solution(InputAsStringSolution):
         return None, []
 
     def PlotMap(self, walls, start, end, path, part):
-        filename = f"maze_part{part}.png"
-
+        if path:
+            filename = f"maze_part{part}.png"
+        else:
+            filename = f"maze_nopath_part{part}.png"
+            
         _, ax = plt.subplots(figsize=(12, 12))
 
         # Walls
@@ -277,7 +280,10 @@ class Solution(InputAsStringSolution):
         ax.axis("off")
 
         plt.tight_layout()
-        plt.savefig(f"maze_part3_input.png", dpi=300)
+        if path:
+            plt.savefig(f"maze_part3_input.png", dpi=300)
+        else:    
+            plt.savefig(f"maze_nopath_part3_input.png", dpi=300)
         plt.close()
         
     def pt1(self, input):
@@ -285,6 +291,7 @@ class Solution(InputAsStringSolution):
 
         distance, path = self.WalkTheMaze(walls, start, end)
 
+        self.PlotMap(walls, start, end, None, 1)
         self.PlotMap(walls, start, end, path, 1)
 
         return distance
@@ -295,6 +302,7 @@ class Solution(InputAsStringSolution):
 
         distance, path = self.WalkTheMaze(walls, start, end)
 
+        self.PlotMap(walls, start, end, None, 2)
         self.PlotMap(walls, start, end, path, 2)
 
         return distance
@@ -307,6 +315,7 @@ class Solution(InputAsStringSolution):
 
         distance, path = self.WalkTheMaze_Compressed(walls, xs, ys, start, end)
 
+        self.PlotMap_Compressed(segments, start, end, None)
         self.PlotMap_Compressed(segments, start, end, path)
 
         return int(distance)
