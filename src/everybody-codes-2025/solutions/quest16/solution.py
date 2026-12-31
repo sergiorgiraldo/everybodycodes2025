@@ -12,12 +12,12 @@ class Solution(InputAsStringSolution):
     _is_debugging = False
 
     def BuildWall(self, input):
-        patterns = list(map(int, input.split(",")))
+        spell = list(map(int, input.split(",")))
 
         sum = 0 
 
-        for pattern in patterns:
-            sum += 90 // pattern #magic number from the puzzle
+        for n in spell:
+            sum += 90 // n #magic number from the puzzle
 
         return sum
 
