@@ -5,6 +5,7 @@ from collections import deque
 
 from ..base.everybodycodes import *
 
+
 class Solution(InputAsLinesSolution):
     _year = 2025
     _quest = 20
@@ -14,12 +15,12 @@ class Solution(InputAsLinesSolution):
     def Parse(self, input, part):
         if part == 1:
             return {
-                x + y*1j
+                x + y * 1j
                 for y, row in enumerate(input)
                 for x, cell in enumerate(row)
                 if cell == "T"
             }
-        else: 
+        else:
             trampolines = set()
             start = None
             end = None
@@ -37,8 +38,8 @@ class Solution(InputAsLinesSolution):
                     elif cell == "E":
                         end = pos
 
-            return trampolines, start, end   
-    
+            return trampolines, start, end
+
     def Jump(self, input):
         trampolines = self.Parse(input, 1)
 
@@ -59,7 +60,7 @@ class Solution(InputAsLinesSolution):
 
         return pairs
 
-    #bfs
+    # bfs
     def ReachGoldenTrampoline(self, input):
         trampolines, start, end = self.Parse(input, 2)
 
@@ -89,7 +90,7 @@ class Solution(InputAsLinesSolution):
                     visited.add(candidate)
                     queue.append((candidate, jumps + 1))
 
-        return -1    
+        return -1
 
     # part 3 is still a bfs problem and i can precompute the rotations before doing it
 
@@ -109,7 +110,7 @@ class Solution(InputAsLinesSolution):
 
         new_y = column
 
-        return new_x + new_y * 1j    
+        return new_x + new_y * 1j
 
     def Rotations(self, trampolines, size):
         maps = [trampolines]
@@ -170,7 +171,7 @@ class Solution(InputAsLinesSolution):
                 queue.append((candidate, next_rotation, jumps + 1))
 
         return -1
-    
+
     def pt1(self, input):
         self.debug(input)
 

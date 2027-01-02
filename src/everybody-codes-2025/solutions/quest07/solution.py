@@ -4,6 +4,7 @@ import time
 
 from ..base.everybodycodes import *
 
+
 class Solution(InputAsLinesSolution):
     _year = 2025
     _quest = 7
@@ -26,9 +27,9 @@ class Solution(InputAsLinesSolution):
         for left, right in zip(name[:-1], name[1:]):
             if right not in rules.get(left, set()):
                 return False
-            
+
         return True
-    
+
     def GetName(self, input):
         names, rules = self.Parse(input)
 
@@ -44,14 +45,13 @@ class Solution(InputAsLinesSolution):
         names, rules = self.Parse(input)
 
         res = sum(
-            i for i, name in enumerate(names, start=1)
-            if self.IsValid(name, rules)
+            i for i, name in enumerate(names, start=1) if self.IsValid(name, rules)
         )
 
         return res
 
     def Generate(self, rules, current, total):
-        if 7 <= len(current) <= 11: #magic numbers from the puzzle
+        if 7 <= len(current) <= 11:  # magic numbers from the puzzle
             total.add(current)
 
         if len(current) >= 11:
@@ -60,10 +60,9 @@ class Solution(InputAsLinesSolution):
         for char in rules.get(current[-1], set()):
             self.Generate(rules, current + char, total)
 
-
     def GetUniqueNames(self, input):
         prefixes, rules = self.Parse(input)
-        
+
         total = set()
 
         for prefix in prefixes:

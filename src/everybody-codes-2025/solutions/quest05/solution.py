@@ -4,6 +4,7 @@ import time
 
 from ..base.everybodycodes import *
 
+
 class Solution(InputAsLinesSolution):
     _year = 2025
     _quest = 5
@@ -34,7 +35,7 @@ class Solution(InputAsLinesSolution):
 
         if not include_levels:
             return quality
-        
+
         levels = [
             int("".join(str(number) for number in segment if number is not None))
             for segment in fishbone
@@ -61,7 +62,7 @@ class Solution(InputAsLinesSolution):
         qualities.sort(reverse=True)
 
         return sum(idx * id for idx, (_, id) in enumerate(qualities, 1))
-    
+
     def pt1(self, input):
         self.debug(input)
 

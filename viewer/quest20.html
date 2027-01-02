@@ -1,0 +1,263 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 20</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2025/quests/20</span>
+<span></span>
+<span>import time</span>
+<span>from collections import deque</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2025</span>
+<span>    _quest = 20</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def Parse(self, input, part):</span>
+<span>        if part == 1:</span>
+<span>            return {</span>
+<span>                x + y*1j</span>
+<span>                for y, row in enumerate(input)</span>
+<span>                for x, cell in enumerate(row)</span>
+<span>                if cell == "T"</span>
+<span>            }</span>
+<span>        else: </span>
+<span>            trampolines = set()</span>
+<span>            start = None</span>
+<span>            end = None</span>
+<span></span>
+<span>            for y, row in enumerate(input):</span>
+<span>                for x, cell in enumerate(row):</span>
+<span>                    pos = x + y * 1j</span>
+<span></span>
+<span>                    if cell in "TSE":</span>
+<span>                        trampolines.add(pos)</span>
+<span></span>
+<span>                    if cell == "S":</span>
+<span>                        start = pos</span>
+<span></span>
+<span>                    elif cell == "E":</span>
+<span>                        end = pos</span>
+<span></span>
+<span>            return trampolines, start, end   </span>
+<span>    </span>
+<span>    def Jump(self, input):</span>
+<span>        trampolines = self.Parse(input, 1)</span>
+<span></span>
+<span>        pairs = 0</span>
+<span></span>
+<span>        for trampoline in trampolines:</span>
+<span>            x = int(trampoline.real)</span>
+<span>            y = int(trampoline.imag)</span>
+<span></span>
+<span>            # Check the trampoline to the right</span>
+<span>            if trampoline + 1 in trampolines:</span>
+<span>                pairs += 1</span>
+<span></span>
+<span>            # Check the trampoline below</span>
+<span>            if (x + y) % 2 == 1:</span>
+<span>                if trampoline + 1j in trampolines:</span>
+<span>                    pairs += 1</span>
+<span></span>
+<span>        return pairs</span>
+<span></span>
+<span>    #bfs</span>
+<span>    def ReachGoldenTrampoline(self, input):</span>
+<span>        trampolines, start, end = self.Parse(input, 2)</span>
+<span></span>
+<span>        queue = deque([(start, 0)])</span>
+<span>        visited = {start}</span>
+<span></span>
+<span>        while queue:</span>
+<span>            position, jumps = queue.popleft()</span>
+<span></span>
+<span>            if position == end:</span>
+<span>                return jumps</span>
+<span></span>
+<span>            x = int(position.real)</span>
+<span>            y = int(position.imag)</span>
+<span></span>
+<span>            # Horizontal neighbors</span>
+<span>            candidates = [position - 1, position + 1]</span>
+<span></span>
+<span>            # Vertical neighbor depends on triangle orientation</span>
+<span>            if (x + y) % 2 == 0:</span>
+<span>                candidates.append(position - 1j)</span>
+<span>            else:</span>
+<span>                candidates.append(position + 1j)</span>
+<span></span>
+<span>            for candidate in candidates:</span>
+<span>                if candidate in trampolines and candidate not in visited:</span>
+<span>                    visited.add(candidate)</span>
+<span>                    queue.append((candidate, jumps + 1))</span>
+<span></span>
+<span>        return -1    </span>
+<span></span>
+<span>    # part 3 is still a bfs problem and i can precompute the rotations before doing it</span>
+<span></span>
+<span>    def Rotate(self, pos, size):</span>
+<span>        x = int(pos.real)</span>
+<span>        y = int(pos.imag)</span>
+<span></span>
+<span>        offset = x - y</span>
+<span>        column = offset // 2</span>
+<span></span>
+<span>        if offset % 2 == 0:</span>
+<span>            other = size - 1 - y - column</span>
+<span>            new_x = column + 2 * other</span>
+<span>        else:</span>
+<span>            other = size - 2 - y - column</span>
+<span>            new_x = column + 2 * other + 1</span>
+<span></span>
+<span>        new_y = column</span>
+<span></span>
+<span>        return new_x + new_y * 1j    </span>
+<span></span>
+<span>    def Rotations(self, trampolines, size):</span>
+<span>        maps = [trampolines]</span>
+<span></span>
+<span>        for _ in range(2):</span>
+<span>            rotated = set()</span>
+<span></span>
+<span>            for position in maps[-1]:</span>
+<span>                rotated.add(self.Rotate(position, size))</span>
+<span></span>
+<span>            maps.append(rotated)</span>
+<span></span>
+<span>        return maps</span>
+<span></span>
+<span>    def ReachEnergySphere(self, input):</span>
+<span>        trampolines, start, end = self.Parse(input, 3)</span>
+<span></span>
+<span>        size = len(input)</span>
+<span>        maps = self.Rotations(trampolines, size)</span>
+<span></span>
+<span>        ends = [end]</span>
+<span></span>
+<span>        for _ in range(2):</span>
+<span>            ends.append(self.Rotate(ends[-1], size))</span>
+<span></span>
+<span>        queue = deque([(start, 0, 0)])</span>
+<span>        visited = {(start, 0)}</span>
+<span></span>
+<span>        while queue:</span>
+<span>            position, rotation, jumps = queue.popleft()</span>
+<span></span>
+<span>            if position == ends[rotation]:</span>
+<span>                return jumps</span>
+<span></span>
+<span>            next_rotation = (rotation + 1) % 3</span>
+<span>            next_map = maps[next_rotation]</span>
+<span></span>
+<span>            x = int(position.real)</span>
+<span>            y = int(position.imag)</span>
+<span></span>
+<span>            candidates = [position, position - 1, position + 1]</span>
+<span></span>
+<span>            if (x + y) % 2 == 0:</span>
+<span>                candidates.append(position - 1j)</span>
+<span>            else:</span>
+<span>                candidates.append(position + 1j)</span>
+<span></span>
+<span>            for candidate in candidates:</span>
+<span>                state = (candidate, next_rotation)</span>
+<span></span>
+<span>                if candidate not in next_map:</span>
+<span>                    continue</span>
+<span></span>
+<span>                if state in visited:</span>
+<span>                    continue</span>
+<span></span>
+<span>                visited.add(state)</span>
+<span>                queue.append((candidate, next_rotation, jumps + 1))</span>
+<span></span>
+<span>        return -1</span>
+<span>    </span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.Jump(input)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.ReachGoldenTrampoline(input)</span>
+<span></span>
+<span>    def pt3(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.ReachEnergySphere(input)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

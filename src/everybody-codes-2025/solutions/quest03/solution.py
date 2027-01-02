@@ -5,6 +5,7 @@ from collections import Counter
 
 from ..base.everybodycodes import *
 
+
 class Solution(InputAsStringSolution):
     _year = 2025
     _quest = 3
@@ -23,17 +24,17 @@ class Solution(InputAsStringSolution):
         crates = self.Parse(input)
 
         crates = sorted(set(crates))
-        
-        return sum(crates[:20]) #magic number from the puzzle
 
-    # i thought about doing permutations but ... 
+        return sum(crates[:20])  # magic number from the puzzle
+
+    # i thought about doing permutations but ...
     # since two crates of the same size cannot fit inside each other, each duplicate requires a separate set
     # and crates of different sizes can always be nested
     def PackEverything(self, input):
         crates = self.Parse(input)
 
         return max(Counter(crates).values())
-        
+
     def pt1(self, input):
         self.debug(input)
 

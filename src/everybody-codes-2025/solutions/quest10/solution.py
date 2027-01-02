@@ -6,6 +6,7 @@ from functools import cache
 
 from ..base.everybodycodes import *
 
+
 class Solution(InputAsLinesSolution):
     _year = 2025
     _quest = 10
@@ -22,16 +23,13 @@ class Solution(InputAsLinesSolution):
         dragon_start = next(position for position, char in board.items() if char == "D")
         sheeps = {position for position in board if board[position] == "S"}
         hides = {position for position in board if board[position] == "#"}
-        
+
         return board, dragon_start, sheeps, hides
 
-    def WalkTheDragon(self, input, rounds = 4):
+    def WalkTheDragon(self, input, rounds=4):
         board, dragon_start, _, _ = self.Parse(input)
 
-        moves = [
-                1+2j, 1-2j, -1+2j, -1-2j,
-                2+1j, 2-1j, -2+1j, -2-1j
-                ]
+        moves = [1 + 2j, 1 - 2j, -1 + 2j, -1 - 2j, 2 + 1j, 2 - 1j, -2 + 1j, -2 - 1j]
 
         queue = deque([(dragon_start, 0)])
         visited = {dragon_start}
@@ -57,10 +55,7 @@ class Solution(InputAsLinesSolution):
     def WalkTheSheeps(self, input, rounds):
         board, dragon_start, sheeps, hides = self.Parse(input)
 
-        moves = [
-            1+2j, 1-2j, -1+2j, -1-2j,
-            2+1j, 2-1j, -2+1j, -2-1j
-        ]
+        moves = [1 + 2j, 1 - 2j, -1 + 2j, -1 - 2j, 2 + 1j, 2 - 1j, -2 + 1j, -2 - 1j]
 
         dragon = {dragon_start}
         total = 0
@@ -81,11 +76,7 @@ class Solution(InputAsLinesSolution):
             sheeps -= eaten
 
             # Sheep move down
-            sheeps = {
-                position + 1j
-                for position in sheeps
-                if position + 1j in board
-            }
+            sheeps = {position + 1j for position in sheeps if position + 1j in board}
 
             # Sheep moving onto dragon
             eaten = sheeps & dragon - hides
@@ -93,21 +84,18 @@ class Solution(InputAsLinesSolution):
             sheeps -= eaten
 
         return total
-    
-    #as i thought in day 9, day 10 pt 3 needed memoization plus a dfs, solution was in the trillions
+
+    # as i thought in day 9, day 10 pt 3 needed memoization plus a dfs, solution was in the trillions
     def EatThemAll(self, input):
         board, dragon_start, sheeps, hides = self.Parse(input)
 
         sheeps = tuple(sorted(sheeps, key=lambda p: p.real))
 
-        moves = [
-            1+2j, 1-2j, -1+2j, -1-2j,
-            2+1j, 2-1j, -2+1j, -2-1j
-        ]
+        moves = [1 + 2j, 1 - 2j, -1 + 2j, -1 - 2j, 2 + 1j, 2 - 1j, -2 + 1j, -2 - 1j]
 
         @cache
         def walk(dragon, sheeps, sheeps_turn):
-            if not sheeps: #ate all sheeps
+            if not sheeps:  # ate all sheeps
                 return 1
 
             total = 0
@@ -123,12 +111,10 @@ class Solution(InputAsLinesSolution):
 
                     legal_move = True
 
-                    if new_position not in board: #escaped!
+                    if new_position not in board:  # escaped!
                         continue
 
-                    new_sheeps = (
-                        sheeps[:i] + (new_position,) + sheeps[i+1:]
-                    )
+                    new_sheeps = sheeps[:i] + (new_position,) + sheeps[i + 1 :]
 
                     total += walk(dragon, new_sheeps, False)
 
@@ -143,8 +129,7 @@ class Solution(InputAsLinesSolution):
                         continue
 
                     new_sheeps = tuple(
-                        p for p in sheeps
-                        if p != new_dragon or new_dragon in hides
+                        p for p in sheeps if p != new_dragon or new_dragon in hides
                     )
 
                     total += walk(new_dragon, new_sheeps, True)
@@ -152,13 +137,13 @@ class Solution(InputAsLinesSolution):
             return total
 
         return walk(dragon_start, sheeps, True)
-    
-    def pt1(self, input, rounds = 4):
+
+    def pt1(self, input, rounds=4):
         self.debug(input)
 
         return self.WalkTheDragon(input, rounds)
 
-    def pt2(self, input, rounds = 20):
+    def pt2(self, input, rounds=20):
         self.debug(input)
 
         return self.WalkTheSheeps(input, rounds)

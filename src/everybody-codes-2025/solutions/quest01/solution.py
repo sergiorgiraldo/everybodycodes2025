@@ -4,6 +4,7 @@ import time
 
 from ..base.everybodycodes import *
 
+
 class Solution(InputAsLinesSolution):
     _year = 2025
     _quest = 1

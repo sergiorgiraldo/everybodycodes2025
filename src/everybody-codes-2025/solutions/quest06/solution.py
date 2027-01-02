@@ -5,6 +5,7 @@ from collections import Counter
 
 from ..base.everybodycodes import *
 
+
 class Solution(InputAsStringSolution):
     _year = 2025
     _quest = 6
@@ -13,7 +14,7 @@ class Solution(InputAsStringSolution):
 
     def FindSwordMentors(self, input):
         mentors = []
-        
+
         res = 0
 
         for i, skill in enumerate(input):
@@ -21,20 +22,20 @@ class Solution(InputAsStringSolution):
                 mentors.append(i)
             elif skill == "a":
                 res += len(mentors)
-        
+
         return res
 
     def FindAllMentors(self, input):
         mentors = {}
 
         res = 0
-        
+
         for _, skill in enumerate(input):
             if skill.upper() == skill:
                 mentors[skill] = mentors.get(skill, 0) + 1
             else:
                 res += mentors.get(skill.upper(), 0)
-        
+
         return res
 
     def PairNoviceMentors(self, input, reps, max_distance):
@@ -73,7 +74,7 @@ class Solution(InputAsStringSolution):
 
         return self.FindAllMentors(input)
 
-    def pt3(self, input, reps = 1000, distance = 1000):
+    def pt3(self, input, reps=1000, distance=1000):
         self.debug(input)
 
         return self.PairNoviceMentors(input, reps, distance)

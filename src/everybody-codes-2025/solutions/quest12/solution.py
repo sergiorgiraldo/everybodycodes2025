@@ -1,11 +1,11 @@
 # puzzle prompt: https://everybody.codes/event/2025/quests/12
 
-import time
-
-from collections import deque
 import itertools
+import time
+from collections import deque
 
 from ..base.everybodycodes import *
+
 
 class Solution(InputAsLinesSolution):
     _year = 2025
@@ -36,20 +36,20 @@ class Solution(InputAsLinesSolution):
                 if (candidate_x, candidate_y) in visited:
                     continue
 
-                #explode if adjacent barrel is less or equal
+                # explode if adjacent barrel is less or equal
                 if grid[candidate_y][candidate_x] <= grid[y][x]:
                     visited.add((candidate_x, candidate_y))
                     queue.append((candidate_x, candidate_y))
 
-        return visited  
+        return visited
 
     def ChainReact(self, grid):
         visited = set()
-        
+
         for x, y in [(0, 0), (len(grid[0]) - 1, len(grid) - 1)]:
             visited = self.IgniteBarrels(grid, x, y, visited)
-        
-        return len(visited)        
+
+        return len(visited)
 
     # I assume that there is only one best way to explode each time
     def OptimizeChainReaction(self, grid):
@@ -69,7 +69,7 @@ class Solution(InputAsLinesSolution):
         for _ in range(3):
             curr_best_exploded = visited
 
-            # for the greedy algorithm, each candidate must be evaluated against 
+            # for the greedy algorithm, each candidate must be evaluated against
             # the same set of previously destroyed barrels, hence the .copy()
             for x, y in sorted_coords:
                 exploded = self.IgniteBarrels(grid, x, y, visited.copy())
@@ -80,15 +80,14 @@ class Solution(InputAsLinesSolution):
             visited = curr_best_exploded
 
             sorted_coords = [
-                position for position in sorted_coords
-                if position not in visited
+                position for position in sorted_coords if position not in visited
             ]
 
-        return len(visited)     
+        return len(visited)
 
     def pt1(self, input):
         self.debug(input)
-        
+
         grid = self.Parse(input)
 
         return len(self.IgniteBarrels(grid, 0, 0, set()))
@@ -99,7 +98,7 @@ class Solution(InputAsLinesSolution):
         grid = self.Parse(input)
 
         return self.ChainReact(grid)
-    
+
     def pt3(self, input):
         self.debug(input)
 

@@ -4,6 +4,7 @@ import time
 
 from ..base.everybodycodes import *
 
+
 class Solution(InputAsStringSolution):
     _year = 2025
     _quest = 8
@@ -16,10 +17,7 @@ class Solution(InputAsStringSolution):
     def ThreadString(self, input, nails):
         sequence = self.Parse(input)
 
-        return sum(
-            abs(a - b) == nails // 2
-            for a, b in zip(sequence, sequence[1:])
-        )
+        return sum(abs(a - b) == nails // 2 for a, b in zip(sequence, sequence[1:]))
 
     def Intersects(self, a, b, c, d):
         # shared endpoints are not knots
@@ -32,7 +30,7 @@ class Solution(InputAsStringSolution):
         # exactly one endpoint of the second segment must lie between a and b
         return (a < c < b) != (a < d < b)
 
-    #number of nails does not affect the intersection test directly
+    # number of nails does not affect the intersection test directly
     def TieKnots(self, input):
         sequence = self.Parse(input)
 
@@ -47,13 +45,13 @@ class Solution(InputAsStringSolution):
 
         return knots
 
-    #slow but not an absurd, 30 secs
+    # slow but not an absurd, 30 secs
     def ActivateSpell(self, input):
         sequence = self.Parse(input)
-        
+
         segments = list(zip(sequence, sequence[1:]))
 
-        nails = 256 #magic number from the puzzle
+        nails = 256  # magic number from the puzzle
         best = 0
 
         for a in range(1, nails + 1):

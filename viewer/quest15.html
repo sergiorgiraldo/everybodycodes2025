@@ -1,0 +1,397 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 15</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2025/quests/15</span>
+<span></span>
+<span>import time</span>
+<span>import heapq</span>
+<span>import matplotlib.pyplot as plt</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span>class Solution(InputAsStringSolution):</span>
+<span>    _year = 2025</span>
+<span>    _quest = 15</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def Parse(self, input):</span>
+<span>        instructions = input.split(",")</span>
+<span></span>
+<span>        position = 0j</span>
+<span>        direction = -1j</span>
+<span></span>
+<span>        walls = set()</span>
+<span>        start = position</span>
+<span></span>
+<span>        for instruction in instructions:</span>
+<span>            turn = instruction[0]</span>
+<span>            distance = int(instruction[1:])</span>
+<span></span>
+<span>            if turn == "R":</span>
+<span>                direction *= 1j</span>
+<span>            else:</span>
+<span>                direction *= -1j</span>
+<span></span>
+<span>            for _ in range(distance):</span>
+<span>                position += direction</span>
+<span>                walls.add(position)</span>
+<span></span>
+<span>        end = position</span>
+<span></span>
+<span>        return walls, start, end</span>
+<span></span>
+<span>    def Parse_Compressed(self, input):</span>
+<span>        instructions = input.split(",")</span>
+<span></span>
+<span>        position = 0j</span>
+<span>        direction = -1j</span>
+<span></span>
+<span>        segments = []</span>
+<span>        xs = {0}</span>
+<span>        ys = {0}</span>
+<span></span>
+<span>        for instruction in instructions:</span>
+<span>            turn = instruction[0]</span>
+<span>            distance = int(instruction[1:])</span>
+<span></span>
+<span>            direction *= 1j if turn == "R" else -1j</span>
+<span></span>
+<span>            next_position = position + direction * distance</span>
+<span>            segments.append((position, next_position))</span>
+<span></span>
+<span>            for p in (position, next_position):</span>
+<span>                x, y = int(p.real), int(p.imag)</span>
+<span>                xs.update((x - 1, x, x + 1))</span>
+<span>                ys.update((y - 1, y, y + 1))</span>
+<span></span>
+<span>            position = next_position</span>
+<span></span>
+<span>        return segments, 0j, position, sorted(xs), sorted(ys)</span>
+<span></span>
+<span>    def BuildMap_Compressed(self, segments, xs, ys):</span>
+<span>        walls = set()</span>
+<span></span>
+<span>        for start, end in segments:</span>
+<span>            x1, y1 = int(start.real), int(start.imag)</span>
+<span>            x2, y2 = int(end.real), int(end.imag)</span>
+<span></span>
+<span>            if x1 == x2:</span>
+<span>                for y in ys:</span>
+<span>                    if min(y1, y2) <= y <= max(y1, y2):</span>
+<span>                        walls.add(complex(x1, y))</span>
+<span>            else:</span>
+<span>                for x in xs:</span>
+<span>                    if min(x1, x2) <= x <= max(x1, x2):</span>
+<span>                        walls.add(complex(x, y1))</span>
+<span></span>
+<span>        return walls</span>
+<span></span>
+<span>    # Dijkstra</span>
+<span>    def WalkTheMaze(self, walls, start, end):</span>
+<span>        moves = (1, -1, 1j, -1j)</span>
+<span></span>
+<span>        queue = [(0, 0, start)]</span>
+<span>        distances = {start: 0}</span>
+<span>        previous = {}</span>
+<span>        counter = 0</span>
+<span></span>
+<span>        while queue:</span>
+<span>            distance, _, position = heapq.heappop(queue)</span>
+<span></span>
+<span>            if position == end:</span>
+<span>                path = [end]</span>
+<span></span>
+<span>                while path[-1] != start:</span>
+<span>                    path.append(previous[path[-1]])</span>
+<span></span>
+<span>                path.reverse()</span>
+<span>                return distance, path</span>
+<span></span>
+<span>            if distance > distances[position]:</span>
+<span>                continue</span>
+<span></span>
+<span>            for move in moves:</span>
+<span>                next_position = position + move</span>
+<span></span>
+<span>                if next_position in walls and next_position != end:</span>
+<span>                    continue</span>
+<span></span>
+<span>                next_distance = distance + 1</span>
+<span></span>
+<span>                if next_distance < distances.get(next_position, float("inf")):</span>
+<span>                    distances[next_position] = next_distance</span>
+<span>                    previous[next_position] = position</span>
+<span></span>
+<span>                    counter += 1</span>
+<span>                    heapq.heappush(</span>
+<span>                        queue,</span>
+<span>                        (next_distance, counter, next_position)</span>
+<span>                    )</span>
+<span></span>
+<span>        return None, []</span>
+<span></span>
+<span>    # still Dijkstra, but now a single movement might represent millions of steps</span>
+<span>    def WalkTheMaze_Compressed(self, walls, xs, ys, start, end):</span>
+<span>        queue = [(0, 0, start)]</span>
+<span>        distances = {start: 0}</span>
+<span>        previous = {}</span>
+<span></span>
+<span>        x_index = {x: i for i, x in enumerate(xs)}</span>
+<span>        y_index = {y: i for i, y in enumerate(ys)}</span>
+<span></span>
+<span>        counter = 0</span>
+<span></span>
+<span>        while queue:</span>
+<span>            distance, _, position = heapq.heappop(queue)</span>
+<span></span>
+<span>            if distance > distances[position]:</span>
+<span>                continue</span>
+<span></span>
+<span>            if position == end:</span>
+<span>                path = [end]</span>
+<span></span>
+<span>                while path[-1] != start:</span>
+<span>                    path.append(previous[path[-1]])</span>
+<span></span>
+<span>                path.reverse()</span>
+<span>                return distance, path</span>
+<span></span>
+<span>            x = int(position.real)</span>
+<span>            y = int(position.imag)</span>
+<span></span>
+<span>            ix = x_index[x]</span>
+<span>            iy = y_index[y]</span>
+<span></span>
+<span>            neighbors = []</span>
+<span></span>
+<span>            if ix > 0:</span>
+<span>                neighbors.append(complex(xs[ix - 1], y))</span>
+<span>            if ix < len(xs) - 1:</span>
+<span>                neighbors.append(complex(xs[ix + 1], y))</span>
+<span>            if iy > 0:</span>
+<span>                neighbors.append(complex(x, ys[iy - 1]))</span>
+<span>            if iy < len(ys) - 1:</span>
+<span>                neighbors.append(complex(x, ys[iy + 1]))</span>
+<span></span>
+<span>            for next_position in neighbors:</span>
+<span>                if next_position in walls and next_position != end:</span>
+<span>                    continue</span>
+<span></span>
+<span>                cost = abs(next_position - position)</span>
+<span>                next_distance = distance + cost</span>
+<span></span>
+<span>                if next_distance < distances.get(next_position, float("inf")):</span>
+<span>                    distances[next_position] = next_distance</span>
+<span>                    previous[next_position] = position</span>
+<span></span>
+<span>                    counter += 1</span>
+<span>                    heapq.heappush(</span>
+<span>                        queue,</span>
+<span>                        (next_distance, counter, next_position)</span>
+<span>                    )</span>
+<span></span>
+<span>        return None, []</span>
+<span></span>
+<span>    def PlotMap(self, walls, start, end, path, part):</span>
+<span>        if path:</span>
+<span>            filename = f"maze_part{part}.png"</span>
+<span>        else:</span>
+<span>            filename = f"maze_nopath_part{part}.png"</span>
+<span>            </span>
+<span>        _, ax = plt.subplots(figsize=(12, 12))</span>
+<span></span>
+<span>        # Walls</span>
+<span>        ax.scatter(</span>
+<span>            [p.real for p in walls],</span>
+<span>            [p.imag for p in walls],</span>
+<span>            c="black",</span>
+<span>            marker="s",</span>
+<span>            s=80 if part == 1 else 2,</span>
+<span>            label="Walls"</span>
+<span>        )</span>
+<span></span>
+<span>        # Shortest path</span>
+<span>        if path:</span>
+<span>            ax.plot(</span>
+<span>                [p.real for p in path],</span>
+<span>                [p.imag for p in path],</span>
+<span>                c="blue",</span>
+<span>                linewidth=2 if part == 1 else 0.8,</span>
+<span>                label="Shortest path",</span>
+<span>                zorder=3</span>
+<span>            )</span>
+<span></span>
+<span>        # Start and end</span>
+<span>        ax.scatter(</span>
+<span>            start.real, start.imag,</span>
+<span>            c="green",</span>
+<span>            s=120 if part == 1 else 30,</span>
+<span>            label="S",</span>
+<span>            zorder=5</span>
+<span>        )</span>
+<span></span>
+<span>        ax.scatter(</span>
+<span>            end.real, end.imag,</span>
+<span>            c="red",</span>
+<span>            s=120 if part == 1 else 30,</span>
+<span>            label="E",</span>
+<span>            zorder=5</span>
+<span>        )</span>
+<span></span>
+<span>        ax.invert_yaxis()</span>
+<span>        ax.set_aspect("equal")</span>
+<span></span>
+<span>        if part != 1:</span>
+<span>            ax.axis("off")</span>
+<span>        else:</span>
+<span>            ax.grid(True, alpha=0.3)</span>
+<span></span>
+<span>        ax.legend(loc="upper right")</span>
+<span></span>
+<span>        plt.tight_layout()</span>
+<span>        plt.savefig(filename, dpi=300)</span>
+<span>        plt.close()</span>
+<span></span>
+<span>    def PlotMap_Compressed(self, segments, start, end, path):</span>
+<span>        _, ax = plt.subplots(figsize=(16, 16))</span>
+<span></span>
+<span>        # Draw wall segments</span>
+<span>        for p1, p2 in segments:</span>
+<span>            ax.plot(</span>
+<span>                [p1.real, p2.real],</span>
+<span>                [p1.imag, p2.imag],</span>
+<span>                color="black",</span>
+<span>                linewidth=0.5</span>
+<span>            )</span>
+<span></span>
+<span>        # Draw shortest path</span>
+<span>        if path:</span>
+<span>            ax.plot(</span>
+<span>                [p.real for p in path],</span>
+<span>                [p.imag for p in path],</span>
+<span>                color="red",</span>
+<span>                linewidth=1.2,</span>
+<span>                zorder=3</span>
+<span>            )</span>
+<span></span>
+<span>        ax.scatter(start.real, start.imag, c="green", s=40, zorder=5)</span>
+<span>        ax.scatter(end.real, end.imag, c="blue", s=40, zorder=5)</span>
+<span></span>
+<span>        ax.invert_yaxis()</span>
+<span>        ax.set_aspect("equal")</span>
+<span>        ax.axis("off")</span>
+<span></span>
+<span>        plt.tight_layout()</span>
+<span>        if path:</span>
+<span>            plt.savefig(f"maze_part3_input.png", dpi=300)</span>
+<span>        else:    </span>
+<span>            plt.savefig(f"maze_nopath_part3_input.png", dpi=300)</span>
+<span>        plt.close()</span>
+<span>        </span>
+<span>    def pt1(self, input):</span>
+<span>        walls, start, end = self.Parse(input)</span>
+<span></span>
+<span>        distance, path = self.WalkTheMaze(walls, start, end)</span>
+<span></span>
+<span>        self.PlotMap(walls, start, end, None, 1)</span>
+<span>        self.PlotMap(walls, start, end, path, 1)</span>
+<span></span>
+<span>        return distance</span>
+<span></span>
+<span>    #same puzzle from pt1 but bigger</span>
+<span>    def pt2(self, input):</span>
+<span>        walls, start, end = self.Parse(input)</span>
+<span></span>
+<span>        distance, path = self.WalkTheMaze(walls, start, end)</span>
+<span></span>
+<span>        self.PlotMap(walls, start, end, None, 2)</span>
+<span>        self.PlotMap(walls, start, end, path, 2)</span>
+<span></span>
+<span>        return distance</span>
+<span></span>
+<span>    #same puzzle from pt1 but even bigger</span>
+<span>    def pt3(self, input):</span>
+<span>        segments, start, end, xs, ys = self.Parse_Compressed(input)</span>
+<span></span>
+<span>        walls = self.BuildMap_Compressed(segments, xs, ys)</span>
+<span></span>
+<span>        distance, path = self.WalkTheMaze_Compressed(walls, xs, ys, start, end)</span>
+<span></span>
+<span>        self.PlotMap_Compressed(segments, start, end, None)</span>
+<span>        self.PlotMap_Compressed(segments, start, end, path)</span>
+<span></span>
+<span>        return int(distance)</span>
+<span>    </span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

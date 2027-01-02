@@ -1,9 +1,10 @@
 # puzzle prompt: https://everybody.codes/event/2025/quests/17
 
 import time
-from heapq import heappush, heappop
+from heapq import heappop, heappush
 
 from ..base.everybodycodes import *
+
 
 class Solution(InputAsLinesSolution):
     _year = 2025
@@ -33,14 +34,14 @@ class Solution(InputAsLinesSolution):
         else:
             return grid, volcano
 
-    def CalculateLavaBlast(self, input, radius):        
+    def CalculateLavaBlast(self, input, radius):
         grid, volcano = self.Parse(input)
 
         blast = sum(
             value
             for pos, value in grid.items()
-            if (pos.real - volcano.real)**2
-            + (pos.imag - volcano.imag)**2 <= radius**2
+            if (pos.real - volcano.real) ** 2 + (pos.imag - volcano.imag) ** 2
+            <= radius**2
         )
 
         return blast
@@ -51,12 +52,9 @@ class Solution(InputAsLinesSolution):
         max_x = max(pos.real for pos in grid)
         max_y = max(pos.imag for pos in grid)
 
-        max_radius = int(min(
-            volcano.real,
-            volcano.imag,
-            max_x - volcano.real,
-            max_y - volcano.imag
-        ))
+        max_radius = int(
+            min(volcano.real, volcano.imag, max_x - volcano.real, max_y - volcano.imag)
+        )
 
         worst = float("-inf")
         worst_radius = 0
@@ -89,12 +87,12 @@ class Solution(InputAsLinesSolution):
     . . . # . . . . # . .
     . . . # # # # # # . .
     """
+
     # a closed path returning to S with crossed == 1 has an odd winding number around the volcano
-    # then I can detect a loop enclosing the volcano without storing the entire path.    
+    # then I can detect a loop enclosing the volcano without storing the entire path.
     def CreateRecurliaLoop(self, grid, volcano, start, radius):
         allowed = {
-            position for position in grid
-            if abs(position - volcano) ** 2 > radius ** 2
+            position for position in grid if abs(position - volcano) ** 2 > radius**2
         }
 
         if start not in allowed:
@@ -137,10 +135,7 @@ class Solution(InputAsLinesSolution):
                     distances[state] = new_time
                     counter += 1
 
-                    heappush(
-                        queue,
-                        (new_time, counter, candidate, new_crossed)
-                    )
+                    heappush(queue, (new_time, counter, candidate, new_crossed))
 
         return None
 

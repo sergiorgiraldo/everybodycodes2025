@@ -1,0 +1,208 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 14</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2025/quests/14</span>
+<span></span>
+<span>import time</span>
+<span>from collections import deque</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2025</span>
+<span>    _quest = 14</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def Parse(self, input):</span>
+<span>        tiles = {</span>
+<span>            x + y * 1j: (char == "#")</span>
+<span>            for y, row in enumerate(input)</span>
+<span>            for x, char in enumerate(row)</span>
+<span>        }        </span>
+<span></span>
+<span>        return tiles</span>
+<span></span>
+<span>    def CheckFloor(self, tiles):</span>
+<span>        queue = deque([0j])</span>
+<span>        visited = set()</span>
+<span>        next_tiles = {}</span>
+<span></span>
+<span>        diagonals = (1+1j, 1-1j, -1+1j, -1-1j)</span>
+<span>        moves = (1, -1, 1j, -1j)</span>
+<span></span>
+<span>        while queue:</span>
+<span>            position = queue.popleft()</span>
+<span></span>
+<span>            if position in visited or position not in tiles:</span>
+<span>                continue</span>
+<span></span>
+<span>            visited.add(position)</span>
+<span></span>
+<span>            active = sum(tiles.get(position + diagonal, False) for diagonal in diagonals)</span>
+<span></span>
+<span>            if tiles[position]:</span>
+<span>                next_tiles[position] = (active % 2 == 1)</span>
+<span>            else:</span>
+<span>                next_tiles[position] = (active % 2 == 0)</span>
+<span></span>
+<span>            for move in moves:</span>
+<span>                if position + move in tiles and position + move not in visited:</span>
+<span>                    queue.append(position + move)</span>
+<span></span>
+<span>        return next_tiles</span>
+<span></span>
+<span>    def FindMagicalTiles(self, input, rounds):</span>
+<span>        tiles = self.Parse(input)</span>
+<span></span>
+<span>        total = 0</span>
+<span></span>
+<span>        for _ in range(rounds): </span>
+<span>            tiles = self.CheckFloor(tiles)</span>
+<span></span>
+<span>            total += sum(tiles.values())</span>
+<span></span>
+<span>        return total</span>
+<span></span>
+<span>    #asssume it will repeat a pattern and pattern is single</span>
+<span>    def DestroyOrb(self, input):</span>
+<span>        target = self.Parse(input)</span>
+<span></span>
+<span>        size = 34 #magic number from the puzzle</span>
+<span></span>
+<span>        # from the puzzle, start with a full inactive 34 x 34 grid</span>
+<span>        tiles = {x + y*1j: False for y in range(size) for x in range(size)}</span>
+<span></span>
+<span>        # from the puzzle, only compare the center</span>
+<span>        offset = (size - len(input)) // 2</span>
+<span>        center = {</span>
+<span>            position + offset + offset * 1j: active</span>
+<span>            for position, active in target.items()</span>
+<span>        }</span>
+<span></span>
+<span>        def matches():</span>
+<span>            return all(tiles[position] == active for position, active in center.items())</span>
+<span></span>
+<span>        def state():</span>
+<span>            return bytes(tiles[x + y*1j] for y in range(size) for x in range(size))</span>
+<span></span>
+<span>        seen = {state(): 0}</span>
+<span>        hits = []</span>
+<span>        rounds = 1_000_000_000 #magic number from the puzzle</span>
+<span></span>
+<span>        for round_nb in range(1, rounds + 1):</span>
+<span>            tiles = self.CheckFloor(tiles)</span>
+<span></span>
+<span>            if matches():</span>
+<span>                hits.append((round_nb, sum(tiles.values())))</span>
+<span></span>
+<span>            key = state()</span>
+<span>            </span>
+<span>            # grid eventually repeats a previous state</span>
+<span>            if key in seen:</span>
+<span>                start = seen[key]</span>
+<span>                period = round_nb - start</span>
+<span>                #print(f'period {period}') <- 4095, both in test and input</span>
+<span>                break</span>
+<span></span>
+<span>            seen[key] = round_nb</span>
+<span>        else:</span>
+<span>            return sum(active for _, active in hits)</span>
+<span></span>
+<span>        #calculate how many complete cycles fit into the remaining rounds, and add the contribution from the final partial cycle.</span>
+<span>        cycle_hits = [(round_nb - start, active) for round_nb, active in hits if start < round_nb <= start + period]</span>
+<span>        cycles, remainder = divmod(rounds - start, period)</span>
+<span></span>
+<span>        total = sum(active for round_nb, active in hits if round_nb <= start)</span>
+<span>        total += cycles * sum(active for _, active in cycle_hits)</span>
+<span>        total += sum(active for round_nb, active in cycle_hits if round_nb <= remainder)</span>
+<span>        </span>
+<span>        return total</span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.FindMagicalTiles(input, 10)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.FindMagicalTiles(input, 2025)</span>
+<span></span>
+<span>    def pt3(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.DestroyOrb(input)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

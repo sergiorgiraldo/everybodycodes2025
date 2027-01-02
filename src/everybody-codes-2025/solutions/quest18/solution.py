@@ -1,11 +1,13 @@
 # puzzle prompt: https://everybody.codes/event/2025/quests/18
 
-import time
 import re
-import z3
+import time
 from itertools import batched
 
+import z3
+
 from ..base.everybodycodes import *
+
 
 class Solution(InputAsLinesSolution):
     _year = 2025
@@ -33,36 +35,40 @@ class Solution(InputAsLinesSolution):
                 latest_plant[1].append((plant, thickness))
 
         if part == 2:
-            bits = [list(map(int, line.split())) for line in input if regex_bits.match(line)]
+            bits = [
+                list(map(int, line.split())) for line in input if regex_bits.match(line)
+            ]
 
         if part == 1:
             return plants
-        else:    
+        else:
             return plants, bits
 
     def GetBrightness(self, tree, branch):
         if branch is None:
             return 1
-        
+
         thickness, branches = tree[branch]
-        
+
         if branches[0][0] is None:
             return thickness
-        
-        incoming = sum(self.GetBrightness(tree, plant) * thickness for plant, thickness in branches)
+
+        incoming = sum(
+            self.GetBrightness(tree, plant) * thickness for plant, thickness in branches
+        )
 
         if incoming >= thickness:
             return incoming
-        
-        return 0        
 
-    def GetTotalBrightness(self, input): 
+        return 0
+
+    def GetTotalBrightness(self, input):
         tree, bits = self.Parse(input, 2)
 
         last_plant = max(tree)
 
         last_thickness = tree[last_plant][0]
-        
+
         free_branches = [
             branch
             for branch, (_, ((first_branch, _), *_)) in tree.items()
@@ -70,21 +76,21 @@ class Solution(InputAsLinesSolution):
         ]
 
         total = 0
-        
+
         for bits in bits:
             for branch, bit in zip(free_branches, bits):
                 tree[branch] = (bit, [(None, bit)])
 
             brightness = self.GetBrightness(tree, last_plant)
-            
+
             if brightness >= last_thickness:
                 total += brightness
-        
+
         return total
 
     # Each free branch i is represented by a Boolean variable:
     #     b[i] in {0, 1}
-    # Energy is: 
+    # Energy is:
     #     E[i] = b[i]
     # For each non-free plant i, the incoming energy is the weighted sum of the energy emitted by its connected plants:
     #     I[i] = sum(w[i,j] * E[j] for j connected to i)
@@ -110,7 +116,7 @@ class Solution(InputAsLinesSolution):
         last_plant = max(tree)
 
         last_thickness = tree[last_plant][0]
-        
+
         free_branches = [
             branch
             for branch, (_, ((first_branch, _), *_)) in tree.items()
@@ -123,7 +129,9 @@ class Solution(InputAsLinesSolution):
             thickness, branches = tree[branch]
             if branches[0][0] is None:
                 return thickness
-            incoming = sum(get_brightness_z3(plant) * thickness for plant, thickness in branches)
+            incoming = sum(
+                get_brightness_z3(plant) * thickness for plant, thickness in branches
+            )
             return z3.If(incoming < thickness, 0, incoming)
 
         bits_z3 = [z3.Bool(f"b{i}") for i in free_branches]
@@ -142,7 +150,10 @@ class Solution(InputAsLinesSolution):
         total = 0
         for bit_list in bits:
             solver = z3.Solver()
-            solver.add(out_energy == expr, *(bit == bool(val) for bit, val in zip(bits_z3, bit_list)))
+            solver.add(
+                out_energy == expr,
+                *(bit == bool(val) for bit, val in zip(bits_z3, bit_list)),
+            )
             solver.check()
             m = solver.model()
             res = m[out_energy].py_value()
@@ -174,7 +185,7 @@ class Solution(InputAsLinesSolution):
                     print(*(BLOCK_CHARS[bit] * 2 for bit in row), sep="", end="|")
                 print()
             print(row_sep)
-    
+
     def pt1(self, input):
         self.debug(input)
 

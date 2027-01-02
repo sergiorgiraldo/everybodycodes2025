@@ -1,10 +1,11 @@
 # puzzle prompt: https://everybody.codes/event/2025/quests/9
 
 import time
-from math import prod
 from itertools import combinations, permutations
+from math import prod
 
 from ..base.everybodycodes import *
+
 
 class Solution(InputAsLinesSolution):
     _year = 2025
@@ -13,10 +14,7 @@ class Solution(InputAsLinesSolution):
     _is_debugging = False
 
     def Parse(self, input):
-        return [
-            (int(id), dna)
-            for id, dna in (line.split(":") for line in input)
-        ]
+        return [(int(id), dna) for id, dna in (line.split(":") for line in input)]
 
     # see if a dragonduck can be a child of the parents
     def GetSimilarity(self, child, parents):
@@ -36,10 +34,7 @@ class Solution(InputAsLinesSolution):
         sequences = [dna for _, dna in scales]
 
         for i, child in enumerate(sequences):
-            parents = [
-                dna for j, dna in enumerate(sequences)
-                if i != j
-            ]
+            parents = [dna for j, dna in enumerate(sequences) if i != j]
 
             similarity = self.GetSimilarity(child, parents)
 
@@ -60,7 +55,7 @@ class Solution(InputAsLinesSolution):
 
         return similarity
 
-    #like day 8 it is slow but not an absurd, 40 secs. lets see until which day it is possible not to optimize :)
+    # like day 8 it is slow but not an absurd, 40 secs. lets see until which day it is possible not to optimize :)
     def FindLargestFamily(self, input):
         scales = self.Parse(input)
         sequences = [dna for _, dna in scales]

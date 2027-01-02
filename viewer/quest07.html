@@ -1,0 +1,164 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 07</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2025/quests/7</span>
+<span></span>
+<span>import time</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2025</span>
+<span>    _quest = 7</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def Parse(self, input):</span>
+<span>        names, instructions = input[0], input[2:]</span>
+<span></span>
+<span>        names = names.split(",")</span>
+<span>        rules = {}</span>
+<span></span>
+<span>        for instruction in instructions:</span>
+<span>            left, right = instruction.split(" > ")</span>
+<span>            rules[left] = set(right.split(","))</span>
+<span></span>
+<span>        return names, rules</span>
+<span></span>
+<span>    def IsValid(self, name, rules):</span>
+<span>        for left, right in zip(name[:-1], name[1:]):</span>
+<span>            if right not in rules.get(left, set()):</span>
+<span>                return False</span>
+<span>            </span>
+<span>        return True</span>
+<span>    </span>
+<span>    def GetName(self, input):</span>
+<span>        names, rules = self.Parse(input)</span>
+<span></span>
+<span>        wrong = set()</span>
+<span></span>
+<span>        for name in names:</span>
+<span>            if not self.IsValid(name, rules):</span>
+<span>                wrong.add(name)</span>
+<span></span>
+<span>        return ",".join(set(names) - wrong)</span>
+<span></span>
+<span>    def GetAllNames(self, input):</span>
+<span>        names, rules = self.Parse(input)</span>
+<span></span>
+<span>        res = sum(</span>
+<span>            i for i, name in enumerate(names, start=1)</span>
+<span>            if self.IsValid(name, rules)</span>
+<span>        )</span>
+<span></span>
+<span>        return res</span>
+<span></span>
+<span>    def Generate(self, rules, current, total):</span>
+<span>        if 7 <= len(current) <= 11: #magic numbers from the puzzle</span>
+<span>            total.add(current)</span>
+<span></span>
+<span>        if len(current) >= 11:</span>
+<span>            return</span>
+<span></span>
+<span>        for char in rules.get(current[-1], set()):</span>
+<span>            self.Generate(rules, current + char, total)</span>
+<span></span>
+<span></span>
+<span>    def GetUniqueNames(self, input):</span>
+<span>        prefixes, rules = self.Parse(input)</span>
+<span>        </span>
+<span>        total = set()</span>
+<span></span>
+<span>        for prefix in prefixes:</span>
+<span>            if self.IsValid(prefix, rules):</span>
+<span>                self.Generate(rules, prefix, total)</span>
+<span></span>
+<span>        return len(total)</span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.GetName(input)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.GetAllNames(input)</span>
+<span></span>
+<span>    def pt3(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.GetUniqueNames(input)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

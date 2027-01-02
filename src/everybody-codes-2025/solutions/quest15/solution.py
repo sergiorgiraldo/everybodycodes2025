@@ -1,10 +1,12 @@
 # puzzle prompt: https://everybody.codes/event/2025/quests/15
 
-import time
 import heapq
+import time
+
 import matplotlib.pyplot as plt
 
 from ..base.everybodycodes import *
+
 
 class Solution(InputAsStringSolution):
     _year = 2025
@@ -121,10 +123,7 @@ class Solution(InputAsStringSolution):
                     previous[next_position] = position
 
                     counter += 1
-                    heapq.heappush(
-                        queue,
-                        (next_distance, counter, next_position)
-                    )
+                    heapq.heappush(queue, (next_distance, counter, next_position))
 
         return None, []
 
@@ -183,10 +182,7 @@ class Solution(InputAsStringSolution):
                     previous[next_position] = position
 
                     counter += 1
-                    heapq.heappush(
-                        queue,
-                        (next_distance, counter, next_position)
-                    )
+                    heapq.heappush(queue, (next_distance, counter, next_position))
 
         return None, []
 
@@ -195,7 +191,7 @@ class Solution(InputAsStringSolution):
             filename = f"maze_part{part}.png"
         else:
             filename = f"maze_nopath_part{part}.png"
-            
+
         _, ax = plt.subplots(figsize=(12, 12))
 
         # Walls
@@ -205,7 +201,7 @@ class Solution(InputAsStringSolution):
             c="black",
             marker="s",
             s=80 if part == 1 else 2,
-            label="Walls"
+            label="Walls",
         )
 
         # Shortest path
@@ -216,24 +212,21 @@ class Solution(InputAsStringSolution):
                 c="blue",
                 linewidth=2 if part == 1 else 0.8,
                 label="Shortest path",
-                zorder=3
+                zorder=3,
             )
 
         # Start and end
         ax.scatter(
-            start.real, start.imag,
+            start.real,
+            start.imag,
             c="green",
             s=120 if part == 1 else 30,
             label="S",
-            zorder=5
+            zorder=5,
         )
 
         ax.scatter(
-            end.real, end.imag,
-            c="red",
-            s=120 if part == 1 else 30,
-            label="E",
-            zorder=5
+            end.real, end.imag, c="red", s=120 if part == 1 else 30, label="E", zorder=5
         )
 
         ax.invert_yaxis()
@@ -256,10 +249,7 @@ class Solution(InputAsStringSolution):
         # Draw wall segments
         for p1, p2 in segments:
             ax.plot(
-                [p1.real, p2.real],
-                [p1.imag, p2.imag],
-                color="black",
-                linewidth=0.5
+                [p1.real, p2.real], [p1.imag, p2.imag], color="black", linewidth=0.5
             )
 
         # Draw shortest path
@@ -269,7 +259,7 @@ class Solution(InputAsStringSolution):
                 [p.imag for p in path],
                 color="red",
                 linewidth=1.2,
-                zorder=3
+                zorder=3,
             )
 
         ax.scatter(start.real, start.imag, c="green", s=40, zorder=5)
@@ -282,10 +272,10 @@ class Solution(InputAsStringSolution):
         plt.tight_layout()
         if path:
             plt.savefig(f"maze_part3_input.png", dpi=300)
-        else:    
+        else:
             plt.savefig(f"maze_nopath_part3_input.png", dpi=300)
         plt.close()
-        
+
     def pt1(self, input):
         walls, start, end = self.Parse(input)
 
@@ -296,7 +286,7 @@ class Solution(InputAsStringSolution):
 
         return distance
 
-    #same puzzle from pt1 but bigger
+    # same puzzle from pt1 but bigger
     def pt2(self, input):
         walls, start, end = self.Parse(input)
 
@@ -307,7 +297,7 @@ class Solution(InputAsStringSolution):
 
         return distance
 
-    #same puzzle from pt1 but even bigger
+    # same puzzle from pt1 but even bigger
     def pt3(self, input):
         segments, start, end, xs, ys = self.Parse_Compressed(input)
 
@@ -319,7 +309,7 @@ class Solution(InputAsStringSolution):
         self.PlotMap_Compressed(segments, start, end, path)
 
         return int(distance)
-    
+
     def part_1(self):
         start_time = time.time()
 

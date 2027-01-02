@@ -1,0 +1,164 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 08</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2025/quests/8</span>
+<span></span>
+<span>import time</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span>class Solution(InputAsStringSolution):</span>
+<span>    _year = 2025</span>
+<span>    _quest = 8</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def Parse(self, input):</span>
+<span>        return list(map(int, input.split(",")))</span>
+<span></span>
+<span>    def ThreadString(self, input, nails):</span>
+<span>        sequence = self.Parse(input)</span>
+<span></span>
+<span>        return sum(</span>
+<span>            abs(a - b) == nails // 2</span>
+<span>            for a, b in zip(sequence, sequence[1:])</span>
+<span>        )</span>
+<span></span>
+<span>    def Intersects(self, a, b, c, d):</span>
+<span>        # shared endpoints are not knots</span>
+<span>        if len({a, b, c, d}) < 4:</span>
+<span>            return False</span>
+<span></span>
+<span>        if a > b:</span>
+<span>            a, b = b, a</span>
+<span></span>
+<span>        # exactly one endpoint of the second segment must lie between a and b</span>
+<span>        return (a < c < b) != (a < d < b)</span>
+<span></span>
+<span>    #number of nails does not affect the intersection test directly</span>
+<span>    def TieKnots(self, input):</span>
+<span>        sequence = self.Parse(input)</span>
+<span></span>
+<span>        segments = list(zip(sequence, sequence[1:]))</span>
+<span></span>
+<span>        knots = 0</span>
+<span></span>
+<span>        for i, (a, b) in enumerate(segments):</span>
+<span>            for c, d in segments[:i]:</span>
+<span>                if self.Intersects(a, b, c, d):</span>
+<span>                    knots += 1</span>
+<span></span>
+<span>        return knots</span>
+<span></span>
+<span>    #slow but not an absurd, 30 secs</span>
+<span>    def ActivateSpell(self, input):</span>
+<span>        sequence = self.Parse(input)</span>
+<span>        </span>
+<span>        segments = list(zip(sequence, sequence[1:]))</span>
+<span></span>
+<span>        nails = 256 #magic number from the puzzle</span>
+<span>        best = 0</span>
+<span></span>
+<span>        for a in range(1, nails + 1):</span>
+<span>            for b in range(a + 1, nails + 1):</span>
+<span>                cuts = 0</span>
+<span></span>
+<span>                for c, d in segments:</span>
+<span>                    if self.Intersects(a, b, c, d):</span>
+<span>                        cuts += 1</span>
+<span></span>
+<span>                    # Sword overlaps an existing thread</span>
+<span>                    elif {a, b} == {c, d}:</span>
+<span>                        cuts += 1</span>
+<span></span>
+<span>                best = max(best, cuts)</span>
+<span></span>
+<span>        return best</span>
+<span></span>
+<span>    def pt1(self, input, nails=32):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.ThreadString(input, nails)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.TieKnots(input)</span>
+<span></span>
+<span>    def pt3(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.ActivateSpell(input)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

@@ -1,0 +1,195 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 19</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2025/quests/19</span>
+<span></span>
+<span>import time</span>
+<span>from heapq import heappush, heappop</span>
+<span>from collections import defaultdict</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2025</span>
+<span>    _quest = 19</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def Parse(self, input):</span>
+<span>        walls = defaultdict(set)</span>
+<span></span>
+<span>        for line in input:</span>
+<span>            x, y, height = map(int, line.split(","))</span>
+<span>            walls[x].update(range(y, y + height)) # these are the passages</span>
+<span></span>
+<span>        return walls</span>
+<span></span>
+<span>    # suppose the flapbird at height y1 and need to reach height y2 after d horizontal steps</span>
+<span>    # delta = y2 - y1</span>
+<span>    # every flap is 1/-1 hence flaps = (d + delta) // 2</span>
+<span>    # notice the movements are: 1 + 1j, 1 - 1j, going horz also go vert</span>
+<span>    # notice the flaps must be integers, not floats</span>
+<span>    # thus the constraints:</span>
+<span>    #   abs(delta) <= d </span>
+<span>    #   (d + delta) % 2 == 0 </span>
+<span></span>
+<span>    def FindPassage(self, input):</span>
+<span>        walls = self.Parse(input)</span>
+<span></span>
+<span>        states = {0: 0}</span>
+<span>        previous_x = 0</span>
+<span></span>
+<span>        for x, heights in sorted(walls.items()):</span>
+<span>            distance = x - previous_x</span>
+<span>            next_states = {}</span>
+<span></span>
+<span>            for y in heights:</span>
+<span>                best = float("inf")</span>
+<span></span>
+<span>                for previous_y, cost in states.items():</span>
+<span>                    delta = y - previous_y</span>
+<span></span>
+<span>                    if abs(delta) > distance:</span>
+<span>                        continue</span>
+<span></span>
+<span>                    if (distance + delta) % 2:</span>
+<span>                        continue</span>
+<span></span>
+<span>                    flaps = (distance + delta) // 2</span>
+<span>                    best = min(best, cost + flaps)</span>
+<span></span>
+<span>                if best != float("inf"):</span>
+<span>                    next_states[y] = best</span>
+<span></span>
+<span>            states = next_states</span>
+<span>            previous_x = x</span>
+<span></span>
+<span>            if not states:</span>
+<span>                return None</span>
+<span></span>
+<span>        return min(states.values())</span>
+<span></span>
+<span>    #for parts 1 and 2 I used Dijkstra but part 3 has walls on the millions range</span>
+<span>    # def FindPassage(self, input):</span>
+<span>    #     walls = self.Parse(input)</span>
+<span></span>
+<span>    #     target = max(walls)</span>
+<span></span>
+<span>    #     queue = [(0, 0, 0j)]</span>
+<span>    #     visited = set()</span>
+<span>    #     counter = 0</span>
+<span></span>
+<span>    #     while queue:</span>
+<span>    #         cost, _, position = heappop(queue)</span>
+<span></span>
+<span>    #         if position in visited:</span>
+<span>    #             continue</span>
+<span></span>
+<span>    #         visited.add(position)</span>
+<span></span>
+<span>    #         if position.real == target:</span>
+<span>    #             return cost</span>
+<span></span>
+<span>    #         for move, flap in [(1 + 1j, 1), (1 - 1j, 0)]:</span>
+<span>    #             candidate = position + move</span>
+<span></span>
+<span>    #             x = int(candidate.real)</span>
+<span>    #             y = int(candidate.imag)</span>
+<span></span>
+<span>    #             if y < 0:</span>
+<span>    #                 continue</span>
+<span></span>
+<span>    #             if x in walls and y not in walls[x]:</span>
+<span>    #                 continue</span>
+<span></span>
+<span>    #             if candidate not in visited:</span>
+<span>    #                 counter += 1</span>
+<span>    #                 heappush(queue, (cost + flap, counter, candidate))        </span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.FindPassage(input)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.FindPassage(input)</span>
+<span></span>
+<span>    def pt3(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.FindPassage(input)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

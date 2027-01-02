@@ -4,6 +4,7 @@ import time
 
 from ..base.everybodycodes import *
 
+
 class Solution(InputAsLinesSolution):
     _year = 2025
     _quest = 13
@@ -11,7 +12,7 @@ class Solution(InputAsLinesSolution):
     _is_debugging = False
 
     def Parse(self, input):
-        return [tuple(map(int,line.split("-"))) for line in input]
+        return [tuple(map(int, line.split("-"))) for line in input]
 
     def FindDialValue(self, ranges, index, reverse):
         if reverse:
@@ -26,14 +27,14 @@ class Solution(InputAsLinesSolution):
             index -= size
 
     def GetRangeSize(self, rng):
-        a,b = rng
+        a, b = rng
 
         return b - a + 1
 
     def TurnFirstDial(self, input):
         dial = [1] + input[::2] + input[1::2][::-1]
-        
-        return dial[2025 % len(dial)] #magic number from the puzzle
+
+        return dial[2025 % len(dial)]  # magic number from the puzzle
 
     def TurnOtherDial(self, input, turns):
         ranges = self.Parse(input)
@@ -42,20 +43,15 @@ class Solution(InputAsLinesSolution):
         target_position = turns % wheel_size
 
         if target_position == 0:
-                return 1
+            return 1
 
         forward_size = sum(map(self.GetRangeSize, ranges[::2]))
 
         if target_position <= forward_size:
-            return self.FindDialValue(
-                ranges[::2], 
-                target_position - 1,
-                reverse=False)
+            return self.FindDialValue(ranges[::2], target_position - 1, reverse=False)
         else:
             return self.FindDialValue(
-                ranges[1::2],
-                target_position - forward_size - 1,
-                reverse=True
+                ranges[1::2], target_position - forward_size - 1, reverse=True
             )
 
     def pt1(self, input):
@@ -66,12 +62,12 @@ class Solution(InputAsLinesSolution):
     def pt2(self, input):
         self.debug(input)
 
-        return self.TurnOtherDial(input, 20252025) #magic number from the puzzle
+        return self.TurnOtherDial(input, 20252025)  # magic number from the puzzle
 
     def pt3(self, input):
         self.debug(input)
 
-        return self.TurnOtherDial(input, 202520252025) #magic number from the puzzle
+        return self.TurnOtherDial(input, 202520252025)  # magic number from the puzzle
 
     def part_1(self):
         start_time = time.time()

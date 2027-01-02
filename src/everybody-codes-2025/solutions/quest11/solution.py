@@ -5,6 +5,7 @@ from itertools import count
 
 from ..base.everybodycodes import *
 
+
 class Solution(InputAsLinesSolution):
     _year = 2025
     _quest = 11
@@ -20,7 +21,6 @@ class Solution(InputAsLinesSolution):
                 changed = True
 
         return changed
-
 
     def Phase2(self, ducks):
         changed = False
@@ -44,7 +44,7 @@ class Solution(InputAsLinesSolution):
             if not phase:
                 self.Phase2(input)
 
-        return self. GetChecksum(input)
+        return self.GetChecksum(input)
 
     def SimulateBalancingFlock(self, input):
         for n in count():
@@ -52,7 +52,7 @@ class Solution(InputAsLinesSolution):
                 return n + self.BalanceFlock(input)
 
     # Since the total number of ducks is divisible by the number of columns, the target number of ducks per column is:
-    # 
+    #
     # > target = sum(input) // len(input)
     # > difference = abs(ducks - target)
     # > total_imbalance = sum(abs(ducks - target) for duck in input)
@@ -61,12 +61,12 @@ class Solution(InputAsLinesSolution):
     # > total_imbalance = total_surplus + total_deficit
     # > total_surplus = total_deficit
     # > total_imbalance = 2 * total_surplus
-    # 
+    #
     # Each transfer moves one duck from a column with a surplus to a column with a deficit.
-    # 
+    #
     # > minimum_transfers = total_imbalance // 2
     # > minimum_transfers = sum(abs(ducks - target) for duck in input) // 2
-    def BalanceFlock(self, input):  
+    def BalanceFlock(self, input):
         target = sum(input) // len(input)
         return sum(abs(duck - target) for duck in input) // 2
 

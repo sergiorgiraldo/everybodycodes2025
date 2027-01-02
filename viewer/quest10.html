@@ -1,0 +1,245 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 10</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2025/quests/10</span>
+<span></span>
+<span>import time</span>
+<span>from collections import deque</span>
+<span>from functools import cache</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2025</span>
+<span>    _quest = 10</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def Parse(self, input):</span>
+<span>        board = {</span>
+<span>            complex(x, y): char</span>
+<span>            for y, row in enumerate(input)</span>
+<span>            for x, char in enumerate(row)</span>
+<span>        }</span>
+<span></span>
+<span>        dragon_start = next(position for position, char in board.items() if char == "D")</span>
+<span>        sheeps = {position for position in board if board[position] == "S"}</span>
+<span>        hides = {position for position in board if board[position] == "#"}</span>
+<span>        </span>
+<span>        return board, dragon_start, sheeps, hides</span>
+<span></span>
+<span>    def WalkTheDragon(self, input, rounds = 4):</span>
+<span>        board, dragon_start, _, _ = self.Parse(input)</span>
+<span></span>
+<span>        moves = [</span>
+<span>                1+2j, 1-2j, -1+2j, -1-2j,</span>
+<span>                2+1j, 2-1j, -2+1j, -2-1j</span>
+<span>                ]</span>
+<span></span>
+<span>        queue = deque([(dragon_start, 0)])</span>
+<span>        visited = {dragon_start}</span>
+<span></span>
+<span>        while queue:</span>
+<span>            position, steps = queue.popleft()</span>
+<span></span>
+<span>            if steps == rounds:</span>
+<span>                continue</span>
+<span></span>
+<span>            for move in moves:</span>
+<span>                candidate = position + move</span>
+<span></span>
+<span>                if candidate in board and candidate not in visited:</span>
+<span>                    visited.add(candidate)</span>
+<span>                    queue.append((candidate, steps + 1))</span>
+<span></span>
+<span>        # count visited sheeps</span>
+<span>        sheeps = sum(board[position] == "S" for position in visited)</span>
+<span></span>
+<span>        return sheeps</span>
+<span></span>
+<span>    def WalkTheSheeps(self, input, rounds):</span>
+<span>        board, dragon_start, sheeps, hides = self.Parse(input)</span>
+<span></span>
+<span>        moves = [</span>
+<span>            1+2j, 1-2j, -1+2j, -1-2j,</span>
+<span>            2+1j, 2-1j, -2+1j, -2-1j</span>
+<span>        ]</span>
+<span></span>
+<span>        dragon = {dragon_start}</span>
+<span>        total = 0</span>
+<span></span>
+<span>        for _ in range(rounds):</span>
+<span></span>
+<span>            # Dragon moves</span>
+<span>            dragon = {</span>
+<span>                position + move</span>
+<span>                for position in dragon</span>
+<span>                for move in moves</span>
+<span>                if position + move in board</span>
+<span>            }</span>
+<span></span>
+<span>            # Sheep eaten by dragon</span>
+<span>            eaten = sheeps & dragon - hides</span>
+<span>            total += len(eaten)</span>
+<span>            sheeps -= eaten</span>
+<span></span>
+<span>            # Sheep move down</span>
+<span>            sheeps = {</span>
+<span>                position + 1j</span>
+<span>                for position in sheeps</span>
+<span>                if position + 1j in board</span>
+<span>            }</span>
+<span></span>
+<span>            # Sheep moving onto dragon</span>
+<span>            eaten = sheeps & dragon - hides</span>
+<span>            total += len(eaten)</span>
+<span>            sheeps -= eaten</span>
+<span></span>
+<span>        return total</span>
+<span>    </span>
+<span>    #as i thought in day 9, day 10 pt 3 needed memoization plus a dfs, solution was in the trillions</span>
+<span>    def EatThemAll(self, input):</span>
+<span>        board, dragon_start, sheeps, hides = self.Parse(input)</span>
+<span></span>
+<span>        sheeps = tuple(sorted(sheeps, key=lambda p: p.real))</span>
+<span></span>
+<span>        moves = [</span>
+<span>            1+2j, 1-2j, -1+2j, -1-2j,</span>
+<span>            2+1j, 2-1j, -2+1j, -2-1j</span>
+<span>        ]</span>
+<span></span>
+<span>        @cache</span>
+<span>        def walk(dragon, sheeps, sheeps_turn):</span>
+<span>            if not sheeps: #ate all sheeps</span>
+<span>                return 1</span>
+<span></span>
+<span>            total = 0</span>
+<span></span>
+<span>            if sheeps_turn:</span>
+<span>                legal_move = False</span>
+<span></span>
+<span>                for i, position in enumerate(sheeps):</span>
+<span>                    new_position = position + 1j</span>
+<span></span>
+<span>                    if new_position == dragon and new_position not in hides:</span>
+<span>                        continue</span>
+<span></span>
+<span>                    legal_move = True</span>
+<span></span>
+<span>                    if new_position not in board: #escaped!</span>
+<span>                        continue</span>
+<span></span>
+<span>                    new_sheeps = (</span>
+<span>                        sheeps[:i] + (new_position,) + sheeps[i+1:]</span>
+<span>                    )</span>
+<span></span>
+<span>                    total += walk(dragon, new_sheeps, False)</span>
+<span></span>
+<span>                if not legal_move:</span>
+<span>                    total += walk(dragon, sheeps, False)</span>
+<span></span>
+<span>            else:</span>
+<span>                for move in moves:</span>
+<span>                    new_dragon = dragon + move</span>
+<span></span>
+<span>                    if new_dragon not in board:</span>
+<span>                        continue</span>
+<span></span>
+<span>                    new_sheeps = tuple(</span>
+<span>                        p for p in sheeps</span>
+<span>                        if p != new_dragon or new_dragon in hides</span>
+<span>                    )</span>
+<span></span>
+<span>                    total += walk(new_dragon, new_sheeps, True)</span>
+<span></span>
+<span>            return total</span>
+<span></span>
+<span>        return walk(dragon_start, sheeps, True)</span>
+<span>    </span>
+<span>    def pt1(self, input, rounds = 4):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.WalkTheDragon(input, rounds)</span>
+<span></span>
+<span>    def pt2(self, input, rounds = 20):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.WalkTheSheeps(input, rounds)</span>
+<span></span>
+<span>    def pt3(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.EatThemAll(input)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

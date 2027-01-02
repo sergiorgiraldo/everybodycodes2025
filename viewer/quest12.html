@@ -1,0 +1,184 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 12</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2025/quests/12</span>
+<span></span>
+<span>import time</span>
+<span></span>
+<span>from collections import deque</span>
+<span>import itertools</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2025</span>
+<span>    _quest = 12</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def Parse(self, input):</span>
+<span>        return [[int(c) for c in line] for line in input]</span>
+<span></span>
+<span>    def IgniteBarrels(self, grid, start_x, start_y, visited):</span>
+<span>        width, height = len(grid[0]), len(grid)</span>
+<span></span>
+<span>        moves = [(-1, 0), (0, -1), (1, 0), (0, 1)]</span>
+<span></span>
+<span>        queue = deque([(start_x, start_y)])</span>
+<span>        visited.add((start_x, start_y))</span>
+<span></span>
+<span>        while queue:</span>
+<span>            x, y = queue.popleft()</span>
+<span></span>
+<span>            for dx, dy in moves:</span>
+<span>                candidate_x, candidate_y = x + dx, y + dy</span>
+<span></span>
+<span>                if not (0 <= candidate_x < width and 0 <= candidate_y < height):</span>
+<span>                    continue</span>
+<span></span>
+<span>                if (candidate_x, candidate_y) in visited:</span>
+<span>                    continue</span>
+<span></span>
+<span>                #explode if adjacent barrel is less or equal</span>
+<span>                if grid[candidate_y][candidate_x] <= grid[y][x]:</span>
+<span>                    visited.add((candidate_x, candidate_y))</span>
+<span>                    queue.append((candidate_x, candidate_y))</span>
+<span></span>
+<span>        return visited  </span>
+<span></span>
+<span>    def ChainReact(self, grid):</span>
+<span>        visited = set()</span>
+<span>        </span>
+<span>        for x, y in [(0, 0), (len(grid[0]) - 1, len(grid) - 1)]:</span>
+<span>            visited = self.IgniteBarrels(grid, x, y, visited)</span>
+<span>        </span>
+<span>        return len(visited)        </span>
+<span></span>
+<span>    # I assume that there is only one best way to explode each time</span>
+<span>    def OptimizeChainReaction(self, grid):</span>
+<span>        width, height = len(grid[0]), len(grid)</span>
+<span></span>
+<span>        def get_number(pos):</span>
+<span>            return grid[pos[1]][pos[0]]</span>
+<span></span>
+<span>        sorted_coords = sorted(</span>
+<span>            itertools.product(range(width), range(height)),</span>
+<span>            key=get_number,</span>
+<span>            reverse=True,</span>
+<span>        )</span>
+<span></span>
+<span>        visited = set()</span>
+<span></span>
+<span>        for _ in range(3):</span>
+<span>            curr_best_exploded = visited</span>
+<span></span>
+<span>            # for the greedy algorithm, each candidate must be evaluated against </span>
+<span>            # the same set of previously destroyed barrels, hence the .copy()</span>
+<span>            for x, y in sorted_coords:</span>
+<span>                exploded = self.IgniteBarrels(grid, x, y, visited.copy())</span>
+<span></span>
+<span>                if len(exploded) > len(curr_best_exploded):</span>
+<span>                    curr_best_exploded = exploded</span>
+<span></span>
+<span>            visited = curr_best_exploded</span>
+<span></span>
+<span>            sorted_coords = [</span>
+<span>                position for position in sorted_coords</span>
+<span>                if position not in visited</span>
+<span>            ]</span>
+<span></span>
+<span>        return len(visited)     </span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span>        </span>
+<span>        grid = self.Parse(input)</span>
+<span></span>
+<span>        return len(self.IgniteBarrels(grid, 0, 0, set()))</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        grid = self.Parse(input)</span>
+<span></span>
+<span>        return self.ChainReact(grid)</span>
+<span>    </span>
+<span>    def pt3(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        grid = self.Parse(input)</span>
+<span></span>
+<span>        return self.OptimizeChainReaction(grid)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

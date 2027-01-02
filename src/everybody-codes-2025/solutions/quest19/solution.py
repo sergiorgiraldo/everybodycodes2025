@@ -1,10 +1,11 @@
 # puzzle prompt: https://everybody.codes/event/2025/quests/19
 
 import time
-from heapq import heappush, heappop
 from collections import defaultdict
+from heapq import heappop, heappush
 
 from ..base.everybodycodes import *
+
 
 class Solution(InputAsLinesSolution):
     _year = 2025
@@ -17,7 +18,7 @@ class Solution(InputAsLinesSolution):
 
         for line in input:
             x, y, height = map(int, line.split(","))
-            walls[x].update(range(y, y + height)) # these are the passages
+            walls[x].update(range(y, y + height))  # these are the passages
 
         return walls
 
@@ -27,8 +28,8 @@ class Solution(InputAsLinesSolution):
     # notice the movements are: 1 + 1j, 1 - 1j, going horz also go vert
     # notice the flaps must be integers, not floats
     # thus the constraints:
-    #   abs(delta) <= d 
-    #   (d + delta) % 2 == 0 
+    #   abs(delta) <= d
+    #   (d + delta) % 2 == 0
 
     def FindPassage(self, input):
         walls = self.Parse(input)
@@ -66,7 +67,7 @@ class Solution(InputAsLinesSolution):
 
         return min(states.values())
 
-    #for parts 1 and 2 I used Dijkstra but part 3 has walls on the millions range
+    # for parts 1 and 2 I used Dijkstra but part 3 has walls on the millions range
     # def FindPassage(self, input):
     #     walls = self.Parse(input)
 
@@ -101,7 +102,7 @@ class Solution(InputAsLinesSolution):
 
     #             if candidate not in visited:
     #                 counter += 1
-    #                 heappush(queue, (cost + flap, counter, candidate))        
+    #                 heappush(queue, (cost + flap, counter, candidate))
 
     def pt1(self, input):
         self.debug(input)

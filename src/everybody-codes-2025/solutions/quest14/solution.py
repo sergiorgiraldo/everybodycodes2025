@@ -5,6 +5,7 @@ from collections import deque
 
 from ..base.everybodycodes import *
 
+
 class Solution(InputAsLinesSolution):
     _year = 2025
     _quest = 14
@@ -16,7 +17,7 @@ class Solution(InputAsLinesSolution):
             x + y * 1j: (char == "#")
             for y, row in enumerate(input)
             for x, char in enumerate(row)
-        }        
+        }
 
         return tiles
 
@@ -25,7 +26,7 @@ class Solution(InputAsLinesSolution):
         visited = set()
         next_tiles = {}
 
-        diagonals = (1+1j, 1-1j, -1+1j, -1-1j)
+        diagonals = (1 + 1j, 1 - 1j, -1 + 1j, -1 - 1j)
         moves = (1, -1, 1j, -1j)
 
         while queue:
@@ -36,12 +37,14 @@ class Solution(InputAsLinesSolution):
 
             visited.add(position)
 
-            active = sum(tiles.get(position + diagonal, False) for diagonal in diagonals)
+            active = sum(
+                tiles.get(position + diagonal, False) for diagonal in diagonals
+            )
 
             if tiles[position]:
-                next_tiles[position] = (active % 2 == 1)
+                next_tiles[position] = active % 2 == 1
             else:
-                next_tiles[position] = (active % 2 == 0)
+                next_tiles[position] = active % 2 == 0
 
             for move in moves:
                 if position + move in tiles and position + move not in visited:
@@ -54,21 +57,21 @@ class Solution(InputAsLinesSolution):
 
         total = 0
 
-        for _ in range(rounds): 
+        for _ in range(rounds):
             tiles = self.CheckFloor(tiles)
 
             total += sum(tiles.values())
 
         return total
 
-    #asssume it will repeat a pattern and pattern is single
+    # asssume it will repeat a pattern and pattern is single
     def DestroyOrb(self, input):
         target = self.Parse(input)
 
-        size = 34 #magic number from the puzzle
+        size = 34  # magic number from the puzzle
 
         # from the puzzle, start with a full inactive 34 x 34 grid
-        tiles = {x + y*1j: False for y in range(size) for x in range(size)}
+        tiles = {x + y * 1j: False for y in range(size) for x in range(size)}
 
         # from the puzzle, only compare the center
         offset = (size - len(input)) // 2
@@ -81,11 +84,11 @@ class Solution(InputAsLinesSolution):
             return all(tiles[position] == active for position, active in center.items())
 
         def state():
-            return bytes(tiles[x + y*1j] for y in range(size) for x in range(size))
+            return bytes(tiles[x + y * 1j] for y in range(size) for x in range(size))
 
         seen = {state(): 0}
         hits = []
-        rounds = 1_000_000_000 #magic number from the puzzle
+        rounds = 1_000_000_000  # magic number from the puzzle
 
         for round_nb in range(1, rounds + 1):
             tiles = self.CheckFloor(tiles)
@@ -94,26 +97,30 @@ class Solution(InputAsLinesSolution):
                 hits.append((round_nb, sum(tiles.values())))
 
             key = state()
-            
+
             # grid eventually repeats a previous state
             if key in seen:
                 start = seen[key]
                 period = round_nb - start
-                #print(f'period {period}') <- 4095, both in test and input
+                # print(f'period {period}') <- 4095, both in test and input
                 break
 
             seen[key] = round_nb
         else:
             return sum(active for _, active in hits)
 
-        #calculate how many complete cycles fit into the remaining rounds, and add the contribution from the final partial cycle.
-        cycle_hits = [(round_nb - start, active) for round_nb, active in hits if start < round_nb <= start + period]
+        # calculate how many complete cycles fit into the remaining rounds, and add the contribution from the final partial cycle.
+        cycle_hits = [
+            (round_nb - start, active)
+            for round_nb, active in hits
+            if start < round_nb <= start + period
+        ]
         cycles, remainder = divmod(rounds - start, period)
 
         total = sum(active for round_nb, active in hits if round_nb <= start)
         total += cycles * sum(active for _, active in cycle_hits)
         total += sum(active for round_nb, active in cycle_hits if round_nb <= remainder)
-        
+
         return total
 
     def pt1(self, input):

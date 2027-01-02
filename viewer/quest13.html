@@ -1,0 +1,150 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 13</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2025/quests/13</span>
+<span></span>
+<span>import time</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2025</span>
+<span>    _quest = 13</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def Parse(self, input):</span>
+<span>        return [tuple(map(int,line.split("-"))) for line in input]</span>
+<span></span>
+<span>    def FindDialValue(self, ranges, index, reverse):</span>
+<span>        if reverse:</span>
+<span>            ranges = ranges[::-1]</span>
+<span></span>
+<span>        for a, b in ranges:</span>
+<span>            size = b - a + 1</span>
+<span></span>
+<span>            if index < size:</span>
+<span>                return b - index if reverse else a + index</span>
+<span></span>
+<span>            index -= size</span>
+<span></span>
+<span>    def GetRangeSize(self, rng):</span>
+<span>        a,b = rng</span>
+<span></span>
+<span>        return b - a + 1</span>
+<span></span>
+<span>    def TurnFirstDial(self, input):</span>
+<span>        dial = [1] + input[::2] + input[1::2][::-1]</span>
+<span>        </span>
+<span>        return dial[2025 % len(dial)] #magic number from the puzzle</span>
+<span></span>
+<span>    def TurnOtherDial(self, input, turns):</span>
+<span>        ranges = self.Parse(input)</span>
+<span></span>
+<span>        wheel_size = 1 + sum(map(self.GetRangeSize, ranges))</span>
+<span>        target_position = turns % wheel_size</span>
+<span></span>
+<span>        if target_position == 0:</span>
+<span>                return 1</span>
+<span></span>
+<span>        forward_size = sum(map(self.GetRangeSize, ranges[::2]))</span>
+<span></span>
+<span>        if target_position <= forward_size:</span>
+<span>            return self.FindDialValue(</span>
+<span>                ranges[::2], </span>
+<span>                target_position - 1,</span>
+<span>                reverse=False)</span>
+<span>        else:</span>
+<span>            return self.FindDialValue(</span>
+<span>                ranges[1::2],</span>
+<span>                target_position - forward_size - 1,</span>
+<span>                reverse=True</span>
+<span>            )</span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.TurnFirstDial(input)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.TurnOtherDial(input, 20252025) #magic number from the puzzle</span>
+<span></span>
+<span>    def pt3(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.TurnOtherDial(input, 202520252025) #magic number from the puzzle</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1, to_int=True)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

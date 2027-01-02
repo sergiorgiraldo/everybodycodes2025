@@ -1,0 +1,193 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 09</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2025/quests/9</span>
+<span></span>
+<span>import time</span>
+<span>from math import prod</span>
+<span>from itertools import combinations, permutations</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2025</span>
+<span>    _quest = 9</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def Parse(self, input):</span>
+<span>        return [</span>
+<span>            (int(id), dna)</span>
+<span>            for id, dna in (line.split(":") for line in input)</span>
+<span>        ]</span>
+<span></span>
+<span>    # see if a dragonduck can be a child of the parents</span>
+<span>    def GetSimilarity(self, child, parents):</span>
+<span>        matches = [0] * len(parents)</span>
+<span></span>
+<span>        for base_1, *parent_bases in zip(child, *parents):</span>
+<span>            if base_1 not in parent_bases:</span>
+<span>                return 0</span>
+<span></span>
+<span>            for parent, base_2 in enumerate(parent_bases):</span>
+<span>                matches[parent] += base_1 == base_2</span>
+<span></span>
+<span>        return prod(matches)</span>
+<span></span>
+<span>    def FindChild(self, input):</span>
+<span>        scales = self.Parse(input)</span>
+<span>        sequences = [dna for _, dna in scales]</span>
+<span></span>
+<span>        for i, child in enumerate(sequences):</span>
+<span>            parents = [</span>
+<span>                dna for j, dna in enumerate(sequences)</span>
+<span>                if i != j</span>
+<span>            ]</span>
+<span></span>
+<span>            similarity = self.GetSimilarity(child, parents)</span>
+<span></span>
+<span>            if similarity:</span>
+<span>                return similarity</span>
+<span></span>
+<span>    def FindChildren(self, input):</span>
+<span>        scales = self.Parse(input)</span>
+<span>        sequences = [dna for _, dna in scales]</span>
+<span></span>
+<span>        similarity = 0</span>
+<span></span>
+<span>        for child, *parents in permutations(sequences, 3):</span>
+<span>            if parents[0] > parents[1]:</span>
+<span>                continue</span>
+<span></span>
+<span>            similarity += self.GetSimilarity(child, parents)</span>
+<span></span>
+<span>        return similarity</span>
+<span></span>
+<span>    #like day 8 it is slow but not an absurd, 40 secs. lets see until which day it is possible not to optimize :)</span>
+<span>    def FindLargestFamily(self, input):</span>
+<span>        scales = self.Parse(input)</span>
+<span>        sequences = [dna for _, dna in scales]</span>
+<span></span>
+<span>        # Initially, each dragonduck belongs to its own family</span>
+<span>        family = {id: id for id, _ in scales}</span>
+<span></span>
+<span>        def get_family(id):</span>
+<span>            if family[id] != id:</span>
+<span>                family[id] = get_family(family[id])</span>
+<span>            return family[id]</span>
+<span></span>
+<span>        def union(a, b):</span>
+<span>            family[get_family(a)] = get_family(b)</span>
+<span></span>
+<span>        # Find all valid parent-child relationships</span>
+<span>        for child_idx, child in enumerate(sequences):</span>
+<span>            for parent1_idx, parent2_idx in combinations(</span>
+<span>                (i for i in range(len(sequences)) if i != child_idx), 2</span>
+<span>            ):</span>
+<span>                parents = [sequences[parent1_idx], sequences[parent2_idx]]</span>
+<span></span>
+<span>                if self.GetSimilarity(child, parents):</span>
+<span>                    child_id = scales[child_idx][0]</span>
+<span>                    parent1_id = scales[parent1_idx][0]</span>
+<span>                    parent2_id = scales[parent2_idx][0]</span>
+<span></span>
+<span>                    union(child_id, parent1_id)</span>
+<span>                    union(child_id, parent2_id)</span>
+<span></span>
+<span>        # Group dragonducks by family</span>
+<span>        families = {}</span>
+<span>        for id, _ in scales:</span>
+<span>            root = get_family(id)</span>
+<span>            families.setdefault(root, []).append(id)</span>
+<span></span>
+<span>        largest = max(families.values(), key=len)</span>
+<span></span>
+<span>        return sum(largest)</span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.FindChild(input)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.FindChildren(input)</span>
+<span></span>
+<span>    def pt3(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.FindLargestFamily(input)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

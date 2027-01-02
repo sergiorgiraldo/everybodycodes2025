@@ -1,9 +1,10 @@
 # puzzle prompt: https://everybody.codes/event/2025/quests/16
 
 import time
-from math import prod, lcm
+from math import lcm, prod
 
 from ..base.everybodycodes import *
+
 
 class Solution(InputAsStringSolution):
     _year = 2025
@@ -14,10 +15,10 @@ class Solution(InputAsStringSolution):
     def BuildWall(self, input):
         spell = list(map(int, input.split(",")))
 
-        sum = 0 
+        sum = 0
 
         for n in spell:
-            sum += 90 // n #magic number from the puzzle
+            sum += 90 // n  # magic number from the puzzle
 
         return sum
 
@@ -34,7 +35,7 @@ class Solution(InputAsStringSolution):
                 spell.extend([n] * count)
 
                 for j in range(i, len(wall), n):
-                    wall[j] -= count        
+                    wall[j] -= count
 
         return spell, prod(spell)
 
@@ -42,16 +43,16 @@ class Solution(InputAsStringSolution):
     # moved to binary-search
     def GetWallSize(self, input):
         spell = self.GetSpell(input)[0]
-        # print(spell)        
-        # [1, 2, 4, 8, 10, 33, 38, 65, 73, 102, 123, 141, 166, 186, 190, 193, 215, 
+        # print(spell)
+        # [1, 2, 4, 8, 10, 33, 38, 65, 73, 102, 123, 141, 166, 186, 190, 193, 215,
         # 222, 244, 268, 273, 302, 318, 329, 353, 461, 601, 733, 887, 953]
-        
-        available = 202520252025000 #magic number from the puzzle
 
-        #cycle = lcm(*spell)
-        #print(cycle)
+        available = 202520252025000  # magic number from the puzzle
+
+        # cycle = lcm(*spell)
+        # print(cycle)
         # 8547079587795833609986323531384815375160644760
-        
+
         # blocks_per_cycle = sum(cycle // n for n in spell)
 
         # full_cycles, remaining = divmod(available, blocks_per_cycle)
@@ -75,7 +76,7 @@ class Solution(InputAsStringSolution):
         while left < right:
             mid = (left + right + 1) // 2
 
-            blocks_needed = sum(mid // n for n in spell) #same formula from pt 1
+            blocks_needed = sum(mid // n for n in spell)  # same formula from pt 1
 
             if blocks_needed <= available:
                 left = mid
@@ -125,6 +126,7 @@ class Solution(InputAsStringSolution):
         end_time = time.time()
 
         self.solve("3", res, (end_time - start_time))
+
 
 if __name__ == "__main__":
     solution = Solution(1)

@@ -1,0 +1,259 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 17</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2025/quests/17</span>
+<span></span>
+<span>import time</span>
+<span>from heapq import heappush, heappop</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2025</span>
+<span>    _quest = 17</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def Parse(self, input, part=1):</span>
+<span>        grid = {}</span>
+<span>        volcano = None</span>
+<span>        start = None</span>
+<span></span>
+<span>        for y, line in enumerate(input):</span>
+<span>            for x, char in enumerate(line):</span>
+<span>                position = complex(x, y)</span>
+<span></span>
+<span>                if char == "@":</span>
+<span>                    volcano = position</span>
+<span>                elif char == "S":</span>
+<span>                    start = position</span>
+<span>                    grid[position] = 0</span>
+<span>                else:</span>
+<span>                    grid[position] = int(char)</span>
+<span></span>
+<span>        if part == 3:</span>
+<span>            return grid, volcano, start</span>
+<span>        else:</span>
+<span>            return grid, volcano</span>
+<span></span>
+<span>    def CalculateLavaBlast(self, input, radius):        </span>
+<span>        grid, volcano = self.Parse(input)</span>
+<span></span>
+<span>        blast = sum(</span>
+<span>            value</span>
+<span>            for pos, value in grid.items()</span>
+<span>            if (pos.real - volcano.real)**2</span>
+<span>            + (pos.imag - volcano.imag)**2 <= radius**2</span>
+<span>        )</span>
+<span></span>
+<span>        return blast</span>
+<span></span>
+<span>    def IdentifyWorstScenario(self, input):</span>
+<span>        grid, volcano = self.Parse(input)</span>
+<span></span>
+<span>        max_x = max(pos.real for pos in grid)</span>
+<span>        max_y = max(pos.imag for pos in grid)</span>
+<span></span>
+<span>        max_radius = int(min(</span>
+<span>            volcano.real,</span>
+<span>            volcano.imag,</span>
+<span>            max_x - volcano.real,</span>
+<span>            max_y - volcano.imag</span>
+<span>        ))</span>
+<span></span>
+<span>        worst = float("-inf")</span>
+<span>        worst_radius = 0</span>
+<span>        previous_blast = 0</span>
+<span></span>
+<span>        for radius in range(1, max_radius + 1):</span>
+<span>            blast = self.CalculateLavaBlast(input, radius)</span>
+<span></span>
+<span>            destruction = blast - previous_blast</span>
+<span>            previous_blast = blast</span>
+<span></span>
+<span>            if destruction > worst:</span>
+<span>                worst = destruction</span>
+<span>                worst_radius = radius</span>
+<span></span>
+<span>        return worst_radius * worst</span>
+<span></span>
+<span>    # Dijkstra, with an additional state, crossed (0 or 1)</span>
+<span>    # imagine a horizontal ray extending east from the volcano. Every time your path crosses that ray, toggle crossed</span>
+<span>    # ---> the imaginary ray</span>
+<span>    # #### the path loop</span>
+<span>    """</span>
+<span>    . . . . . . . . . . .</span>
+<span>    . . . # # # # # # . .</span>
+<span>    . . . # . . . . # . .</span>
+<span>    . . . # . . . . # . .</span>
+<span>    . . . # . . . . # . .</span>
+<span>    . . . # . @ - - X - ></span>
+<span>    . . . # . . . . # . .</span>
+<span>    . . . # . . . . # . .</span>
+<span>    . . . # # # # # # . .</span>
+<span>    """</span>
+<span>    # a closed path returning to S with crossed == 1 has an odd winding number around the volcano</span>
+<span>    # then I can detect a loop enclosing the volcano without storing the entire path.    </span>
+<span>    def CreateRecurliaLoop(self, grid, volcano, start, radius):</span>
+<span>        allowed = {</span>
+<span>            position for position in grid</span>
+<span>            if abs(position - volcano) ** 2 > radius ** 2</span>
+<span>        }</span>
+<span></span>
+<span>        if start not in allowed:</span>
+<span>            return None</span>
+<span></span>
+<span>        distances = {(start, 0): 0}</span>
+<span>        queue = [(0, 0, start, 0)]</span>
+<span>        counter = 0</span>
+<span></span>
+<span>        directions = (1, -1, 1j, -1j)</span>
+<span></span>
+<span>        while queue:</span>
+<span>            time, _, position, crossed = heappop(queue)</span>
+<span></span>
+<span>            if time != distances[(position, crossed)]:</span>
+<span>                continue</span>
+<span></span>
+<span>            if position == start and crossed == 1:</span>
+<span>                return time</span>
+<span></span>
+<span>            for direction in directions:</span>
+<span>                candidate = position + direction</span>
+<span></span>
+<span>                if candidate not in allowed:</span>
+<span>                    continue</span>
+<span></span>
+<span>                # Cross the horizontal ray east of the volcano</span>
+<span>                crossing = (</span>
+<span>                    position.real == candidate.real</span>
+<span>                    and position.real > volcano.real</span>
+<span>                    and min(position.imag, candidate.imag) == volcano.imag</span>
+<span>                )</span>
+<span></span>
+<span>                new_crossed = crossed ^ int(crossing)</span>
+<span>                new_time = time + grid[candidate]</span>
+<span></span>
+<span>                state = (candidate, new_crossed)</span>
+<span></span>
+<span>                if new_time < distances.get(state, float("inf")):</span>
+<span>                    distances[state] = new_time</span>
+<span>                    counter += 1</span>
+<span></span>
+<span>                    heappush(</span>
+<span>                        queue,</span>
+<span>                        (new_time, counter, candidate, new_crossed)</span>
+<span>                    )</span>
+<span></span>
+<span>        return None</span>
+<span></span>
+<span>    def FindBestLoop(self, input):</span>
+<span>        grid, volcano, start = self.Parse(input, 3)</span>
+<span></span>
+<span>        grid[start] = 0</span>
+<span></span>
+<span>        max_radius = int(abs(start - volcano))</span>
+<span></span>
+<span>        best_time = float("inf")</span>
+<span></span>
+<span>        for radius in range(max_radius):</span>
+<span>            time = self.CreateRecurliaLoop(grid, volcano, start, radius)</span>
+<span></span>
+<span>            if time is None:</span>
+<span>                continue</span>
+<span></span>
+<span>            if time // 30 <= radius:</span>
+<span>                best_time = min(best_time, time)</span>
+<span></span>
+<span>        if best_time == float("inf"):</span>
+<span>            return None</span>
+<span></span>
+<span>        return best_time * (best_time // 30)</span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.CalculateLavaBlast(input, 10)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.IdentifyWorstScenario(input)</span>
+<span></span>
+<span>    def pt3(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.FindBestLoop(input)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

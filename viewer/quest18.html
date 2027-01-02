@@ -1,0 +1,269 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 18</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2025/quests/18</span>
+<span></span>
+<span>import time</span>
+<span>import re</span>
+<span>import z3</span>
+<span>from itertools import batched</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2025</span>
+<span>    _quest = 18</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def Parse(self, input, part=1):</span>
+<span>        regex_header = re.compile(r"^Plant (\d+) with thickness (-?\d+):$")</span>
+<span>        regex_free_row = re.compile(r"- free branch with thickness (-?\d+)")</span>
+<span>        regex_row = re.compile(r"^- branch to Plant (\d+) with thickness (-?\d+)$")</span>
+<span>        regex_bits = re.compile(r"^[01]\s")</span>
+<span></span>
+<span>        plants = {}</span>
+<span></span>
+<span>        for line in input:</span>
+<span>            if groups := regex_header.match(line):</span>
+<span>                plant, thickness = map(int, groups.groups())</span>
+<span>                latest_plant = plants[plant] = (thickness, [])</span>
+<span>            elif groups := regex_free_row.match(line):</span>
+<span>                (thickness,) = map(int, groups.groups())</span>
+<span>                latest_plant[1].append((None, thickness))</span>
+<span>            elif groups := regex_row.match(line):</span>
+<span>                plant, thickness = map(int, groups.groups())</span>
+<span>                latest_plant[1].append((plant, thickness))</span>
+<span></span>
+<span>        if part == 2:</span>
+<span>            bits = [list(map(int, line.split())) for line in input if regex_bits.match(line)]</span>
+<span></span>
+<span>        if part == 1:</span>
+<span>            return plants</span>
+<span>        else:    </span>
+<span>            return plants, bits</span>
+<span></span>
+<span>    def GetBrightness(self, tree, branch):</span>
+<span>        if branch is None:</span>
+<span>            return 1</span>
+<span>        </span>
+<span>        thickness, branches = tree[branch]</span>
+<span>        </span>
+<span>        if branches[0][0] is None:</span>
+<span>            return thickness</span>
+<span>        </span>
+<span>        incoming = sum(self.GetBrightness(tree, plant) * thickness for plant, thickness in branches)</span>
+<span></span>
+<span>        if incoming >= thickness:</span>
+<span>            return incoming</span>
+<span>        </span>
+<span>        return 0        </span>
+<span></span>
+<span>    def GetTotalBrightness(self, input): </span>
+<span>        tree, bits = self.Parse(input, 2)</span>
+<span></span>
+<span>        last_plant = max(tree)</span>
+<span></span>
+<span>        last_thickness = tree[last_plant][0]</span>
+<span>        </span>
+<span>        free_branches = [</span>
+<span>            branch</span>
+<span>            for branch, (_, ((first_branch, _), *_)) in tree.items()</span>
+<span>            if first_branch is None</span>
+<span>        ]</span>
+<span></span>
+<span>        total = 0</span>
+<span>        </span>
+<span>        for bits in bits:</span>
+<span>            for branch, bit in zip(free_branches, bits):</span>
+<span>                tree[branch] = (bit, [(None, bit)])</span>
+<span></span>
+<span>            brightness = self.GetBrightness(tree, last_plant)</span>
+<span>            </span>
+<span>            if brightness >= last_thickness:</span>
+<span>                total += brightness</span>
+<span>        </span>
+<span>        return total</span>
+<span></span>
+<span>    # Each free branch i is represented by a Boolean variable:</span>
+<span>    #     b[i] in {0, 1}</span>
+<span>    # Energy is: </span>
+<span>    #     E[i] = b[i]</span>
+<span>    # For each non-free plant i, the incoming energy is the weighted sum of the energy emitted by its connected plants:</span>
+<span>    #     I[i] = sum(w[i,j] * E[j] for j connected to i)</span>
+<span>    # where:</span>
+<span>    #     I[i]   = total incoming energy of plant i</span>
+<span>    #     E[j]   = energy emitted by connected plant j</span>
+<span>    #     w[i,j] = thickness of the connecting branch</span>
+<span>    #     T[i]   = thickness of plant i</span>
+<span>    #</span>
+<span>    # A plant emits energy only when its incoming energy is greater than or equal to its thickness:</span>
+<span>    #     E[i] = I[i]  if I[i] >= T[i]</span>
+<span>    #     E[i] = 0     otherwise</span>
+<span>    # I want to maximize its emitted energy:</span>
+<span>    #     maximize E[f]</span>
+<span>    #</span>
+<span>    # Subject to:</span>
+<span>    #     b[i] in {0, 1}</span>
+<span>    #     I[i] = sum(w[i,j] * E[j])</span>
+<span>    #     E[i] = I[i] if I[i] >= T[i], otherwise 0</span>
+<span>    def GetMaxBrightness(self, input):</span>
+<span>        tree, bits = self.Parse(input, 2)</span>
+<span></span>
+<span>        last_plant = max(tree)</span>
+<span></span>
+<span>        last_thickness = tree[last_plant][0]</span>
+<span>        </span>
+<span>        free_branches = [</span>
+<span>            branch</span>
+<span>            for branch, (_, ((first_branch, _), *_)) in tree.items()</span>
+<span>            if first_branch is None</span>
+<span>        ]</span>
+<span></span>
+<span>        def get_brightness_z3(branch):</span>
+<span>            if branch is None:</span>
+<span>                return 1</span>
+<span>            thickness, branches = tree[branch]</span>
+<span>            if branches[0][0] is None:</span>
+<span>                return thickness</span>
+<span>            incoming = sum(get_brightness_z3(plant) * thickness for plant, thickness in branches)</span>
+<span>            return z3.If(incoming < thickness, 0, incoming)</span>
+<span></span>
+<span>        bits_z3 = [z3.Bool(f"b{i}") for i in free_branches]</span>
+<span>        for branch, bit in zip(free_branches, bits_z3):</span>
+<span>            tree[branch] = (bit, [(None, bit)])</span>
+<span>        e = get_brightness_z3(last_plant)</span>
+<span>        expr = z3.If(e < last_thickness, 0, e)</span>
+<span></span>
+<span>        optimal = z3.Optimize()</span>
+<span>        out_energy = z3.Int("out_energy")</span>
+<span>        optimal.add(out_energy == expr)</span>
+<span>        h = optimal.maximize(out_energy)</span>
+<span>        optimal.check()</span>
+<span>        best = optimal.upper(h).py_value()</span>
+<span></span>
+<span>        total = 0</span>
+<span>        for bit_list in bits:</span>
+<span>            solver = z3.Solver()</span>
+<span>            solver.add(out_energy == expr, *(bit == bool(val) for bit, val in zip(bits_z3, bit_list)))</span>
+<span>            solver.check()</span>
+<span>            m = solver.model()</span>
+<span>            res = m[out_energy].py_value()</span>
+<span>            if res:</span>
+<span>                total += best - res</span>
+<span></span>
+<span>        # print()</span>
+<span>        # self.plot_all_bit_lists(bit_lists)</span>
+<span>        # print()</span>
+<span>        # best_model = optimal.model()</span>
+<span>        # self.plot_bit_list([best_model[b].py_value() for b in bits])</span>
+<span>        # print()</span>
+<span></span>
+<span>        return total</span>
+<span></span>
+<span>    def plot_bit_list(self, bit_list):</span>
+<span>        BLOCK_CHARS = " █"</span>
+<span>        for row in batched(bit_list, 9):</span>
+<span>            print(*(BLOCK_CHARS[bit] * 2 for bit in row), sep="")</span>
+<span></span>
+<span>    def plot_all_bit_lists(self, bit_lists, num_cols=10):</span>
+<span>        BLOCK_CHARS = " █"</span>
+<span>        row_sep = "+" + ("-" * 9 * 2 + "+") * num_cols</span>
+<span>        print(row_sep)</span>
+<span>        for bls in batched(bit_lists, num_cols):</span>
+<span>            for groups in zip(*(batched(bl, 9) for bl in bls)):</span>
+<span>                print(end="|")</span>
+<span>                for row in groups:</span>
+<span>                    print(*(BLOCK_CHARS[bit] * 2 for bit in row), sep="", end="|")</span>
+<span>                print()</span>
+<span>            print(row_sep)</span>
+<span>    </span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        tree = self.Parse(input)</span>
+<span></span>
+<span>        return self.GetBrightness(tree, max(tree))</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.GetTotalBrightness(input)</span>
+<span></span>
+<span>    def pt3(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.GetMaxBrightness(input)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

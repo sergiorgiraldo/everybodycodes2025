@@ -1,0 +1,150 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 04</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2025/quests/4</span>
+<span></span>
+<span>import time</span>
+<span>from math import ceil</span>
+<span>from fractions import Fraction</span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span>class Solution(InputAsLinesSolution):</span>
+<span>    _year = 2025</span>
+<span>    _quest = 4</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def Parse(self, input, part):</span>
+<span>        if part == 3:</span>
+<span>            gears = []</span>
+<span></span>
+<span>            for line in input:</span>
+<span>                if "|" in str(line):</span>
+<span>                    parts = line.split("|")</span>
+<span>                    gears.append((int(parts[0]), int(parts[1])))</span>
+<span>                else:</span>
+<span>                    gears.append((int(line), int(line)))</span>
+<span>            </span>
+<span>            return gears</span>
+<span>        else:</span>
+<span>            return input</span>
+<span>            </span>
+<span>    # if you have 2 gears, the number of rotations is inversely proportional to their number of teeth</span>
+<span>    # r = a/b</span>
+<span>    # if you have more, say a,b,c,d the intermediate does not affect:</span>
+<span>    # r = a/b * b/c * c/d = a/d </span>
+<span>    def CalibrateFirstMill(self, input):</span>
+<span>        gears = self.Parse(input, 1)</span>
+<span></span>
+<span>        return 2025 * gears[0] // gears[-1] #magic number from the puzzle</span>
+<span></span>
+<span>    # invert to get how many rotations the last gear makes for every rotation of the first gear </span>
+<span>    def CalibrateSecondMill(self, input):</span>
+<span>        gears = self.Parse(input, 2)</span>
+<span></span>
+<span>        return ceil(10_000_000_000_000 * gears[-1] / gears[0]) #magic number from the puzzle</span>
+<span></span>
+<span>    # each gear connection has a rotation ratio of driving teeth / driven teeth</span>
+<span>    # multiply all ratios, since paired gears share a shaft and rotate at the same speed</span>
+<span>    def CalibrateLastMill(self, input):</span>
+<span>        gears = self.Parse(input, 3)</span>
+<span></span>
+<span>        ratio = 1</span>
+<span>        </span>
+<span>        for i in range(len(gears) - 1):</span>
+<span>            _, g1r2 = gears[i]</span>
+<span>            g2r1, _ = gears[i + 1]</span>
+<span></span>
+<span>            ratio *= Fraction(g1r2, g2r1)</span>
+<span>        </span>
+<span>        target = 100 #magic number from the puzzle</span>
+<span></span>
+<span>        return int(target * ratio)</span>
+<span>        </span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.CalibrateFirstMill(input)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.CalibrateSecondMill(input)</span>
+<span></span>
+<span>    def pt3(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.CalibrateLastMill(input)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1, to_int=True)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2, to_int=True)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3, to_int=False)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

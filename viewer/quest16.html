@@ -1,0 +1,175 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 16</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2025/quests/16</span>
+<span></span>
+<span>import time</span>
+<span>from math import prod, lcm</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span>class Solution(InputAsStringSolution):</span>
+<span>    _year = 2025</span>
+<span>    _quest = 16</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def BuildWall(self, input):</span>
+<span>        spell = list(map(int, input.split(",")))</span>
+<span></span>
+<span>        sum = 0 </span>
+<span></span>
+<span>        for n in spell:</span>
+<span>            sum += 90 // n #magic number from the puzzle</span>
+<span></span>
+<span>        return sum</span>
+<span></span>
+<span>    def GetSpell(self, input):</span>
+<span>        wall = list(map(int, input.split(",")))</span>
+<span></span>
+<span>        spell = []</span>
+<span></span>
+<span>        for i in range(len(wall)):</span>
+<span>            count = wall[i]</span>
+<span></span>
+<span>            if count > 0:</span>
+<span>                n = i + 1</span>
+<span>                spell.extend([n] * count)</span>
+<span></span>
+<span>                for j in range(i, len(wall), n):</span>
+<span>                    wall[j] -= count        </span>
+<span></span>
+<span>        return spell, prod(spell)</span>
+<span></span>
+<span>    # i tried with lcm, easy go-to in this type of problem but the spell have high numbers so lcm is huuuuge</span>
+<span>    # moved to binary-search</span>
+<span>    def GetWallSize(self, input):</span>
+<span>        spell = self.GetSpell(input)[0]</span>
+<span>        # print(spell)        </span>
+<span>        # [1, 2, 4, 8, 10, 33, 38, 65, 73, 102, 123, 141, 166, 186, 190, 193, 215, </span>
+<span>        # 222, 244, 268, 273, 302, 318, 329, 353, 461, 601, 733, 887, 953]</span>
+<span>        </span>
+<span>        available = 202520252025000 #magic number from the puzzle</span>
+<span></span>
+<span>        #cycle = lcm(*spell)</span>
+<span>        #print(cycle)</span>
+<span>        # 8547079587795833609986323531384815375160644760</span>
+<span>        </span>
+<span>        # blocks_per_cycle = sum(cycle // n for n in spell)</span>
+<span></span>
+<span>        # full_cycles, remaining = divmod(available, blocks_per_cycle)</span>
+<span></span>
+<span>        # wall_length = full_cycles * cycle</span>
+<span></span>
+<span>        # for col in range(1, cycle + 1):</span>
+<span>        #     blocks_needed = sum(col % n == 0 for n in spell)</span>
+<span></span>
+<span>        #     if remaining < blocks_needed:</span>
+<span>        #         break</span>
+<span></span>
+<span>        #     remaining -= blocks_needed</span>
+<span>        #     wall_length += 1</span>
+<span></span>
+<span>        # return wall_length</span>
+<span></span>
+<span>        left = 0</span>
+<span>        right = available</span>
+<span></span>
+<span>        while left < right:</span>
+<span>            mid = (left + right + 1) // 2</span>
+<span></span>
+<span>            blocks_needed = sum(mid // n for n in spell) #same formula from pt 1</span>
+<span></span>
+<span>            if blocks_needed <= available:</span>
+<span>                left = mid</span>
+<span>            else:</span>
+<span>                right = mid - 1</span>
+<span></span>
+<span>        return left</span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.BuildWall(input)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.GetSpell(input)[1]</span>
+<span></span>
+<span>    def pt3(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.GetWallSize(input)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

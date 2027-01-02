@@ -4,6 +4,7 @@ from ..quest03.solution import Solution
 
 solution = Solution(1)
 
+
 class Tests(unittest.TestCase):
     def test_part1(self):
         input = "10,5,1,10,3,8,5,2,2"
@@ -19,6 +20,7 @@ class Tests(unittest.TestCase):
 
     def test_sanity_check(self):
         self.assertEqual(1 + 1, 2, "Oops")
+
 
 if __name__ == "__main__":
     unittest.main()

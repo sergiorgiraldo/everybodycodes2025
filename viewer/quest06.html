@@ -1,0 +1,155 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 06</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2025/quests/6</span>
+<span></span>
+<span>import time</span>
+<span>from collections import Counter</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span>class Solution(InputAsStringSolution):</span>
+<span>    _year = 2025</span>
+<span>    _quest = 6</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def FindSwordMentors(self, input):</span>
+<span>        mentors = []</span>
+<span>        </span>
+<span>        res = 0</span>
+<span></span>
+<span>        for i, skill in enumerate(input):</span>
+<span>            if skill == "A":</span>
+<span>                mentors.append(i)</span>
+<span>            elif skill == "a":</span>
+<span>                res += len(mentors)</span>
+<span>        </span>
+<span>        return res</span>
+<span></span>
+<span>    def FindAllMentors(self, input):</span>
+<span>        mentors = {}</span>
+<span></span>
+<span>        res = 0</span>
+<span>        </span>
+<span>        for _, skill in enumerate(input):</span>
+<span>            if skill.upper() == skill:</span>
+<span>                mentors[skill] = mentors.get(skill, 0) + 1</span>
+<span>            else:</span>
+<span>                res += mentors.get(skill.upper(), 0)</span>
+<span>        </span>
+<span>        return res</span>
+<span></span>
+<span>    def PairNoviceMentors(self, input, reps, max_distance):</span>
+<span>        tents = input * reps</span>
+<span></span>
+<span>        knights = Counter()</span>
+<span></span>
+<span>        pairs = 0</span>
+<span></span>
+<span>        for distance, skill in enumerate(tents):</span>
+<span>            if skill.isupper() and distance <= max_distance:</span>
+<span>                knights[skill] += 1</span>
+<span></span>
+<span>        for distance, skill in enumerate(tents):</span>
+<span>            if skill.islower():</span>
+<span>                pairs += knights[skill.upper()]</span>
+<span></span>
+<span>            left = distance - max_distance</span>
+<span>            right = distance + max_distance + 1</span>
+<span></span>
+<span>            if left >= 0 and tents[left].isupper():</span>
+<span>                knights[tents[left]] -= 1</span>
+<span></span>
+<span>            if right < len(tents) and tents[right].isupper():</span>
+<span>                knights[tents[right]] += 1</span>
+<span></span>
+<span>        return pairs</span>
+<span></span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.FindSwordMentors(input)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.FindAllMentors(input)</span>
+<span></span>
+<span>    def pt3(self, input, reps = 1000, distance = 1000):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.PairNoviceMentors(input, reps, distance)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>

@@ -1,0 +1,180 @@
+<style>
+        pre {
+    background: #303030;
+    color: #f1f1f1;
+    padding: 10px 16px;
+    border-radius: 2px;
+    border-top: 4px solid #00aeef;
+    -moz-box-shadow: inset 0 0 10px #000;
+    box-shadow: inset 0 0 10px #000;
+    counter-reset: line;
+    }
+    pre span {
+    display: block;
+    line-height: 1.5rem;
+    }
+    pre span:before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    border-right: 1px solid #ddd;
+    padding: 0 .5em;
+    margin-right: .5em;
+    color: #888
+    }
+    span{
+        font-family: monospace;
+        font-size: 16px;
+    }
+    </style>
+<script src="script.js"></script>
+<div id="navigation">
+<button onclick="navigateTo('prev')">Previous Quest</button>
+<button onclick="navigateTo('next')">Next Quest</button>
+</div>
+<h1>Quest 02</h1>
+<pre>
+<span># puzzle prompt: https://everybody.codes/event/2025/quests/2</span>
+<span></span>
+<span>import time</span>
+<span>from ast import literal_eval</span>
+<span></span>
+<span>from ..base.everybodycodes import *</span>
+<span></span>
+<span>class Solution(InputAsStringSolution):</span>
+<span>    _year = 2025</span>
+<span>    _quest = 2</span>
+<span></span>
+<span>    _is_debugging = False</span>
+<span></span>
+<span>    def Add(self, complex1, complex2):</span>
+<span>        X1,Y1 = complex1</span>
+<span>        X2,Y2 = complex2</span>
+<span></span>
+<span>        return [X1 + X2, Y1 + Y2]</span>
+<span>    </span>
+<span>    def Multiply(self, complex1, complex2):</span>
+<span>        X1,Y1 = complex1</span>
+<span>        X2,Y2 = complex2</span>
+<span>        </span>
+<span>        return [X1 * X2 - Y1 * Y2, X1 * Y2 + Y1 * X2]</span>
+<span>    </span>
+<span>    def Divide(self, complex1, complex2):</span>
+<span>        X1,Y1 = complex1</span>
+<span>        X2,Y2 = complex2</span>
+<span>        </span>
+<span>        return [int(X1 / X2), int(Y1 / Y2)]</span>
+<span></span>
+<span>    def GetFinalNumber(self, input):</span>
+<span>        start_nb = literal_eval(input.split("=")[1])</span>
+<span>        </span>
+<span>        final_nb = [0,0]</span>
+<span>        </span>
+<span>        for _ in range(3): #magic number from the puzzle</span>
+<span>            final_nb = self.Multiply(final_nb,final_nb)</span>
+<span>            final_nb = self.Divide(final_nb,[10,10]) #magic number from the puzzle</span>
+<span>            final_nb = self.Add(final_nb,start_nb)</span>
+<span>        </span>
+<span>        return str(final_nb).replace(" ", "")</span>
+<span></span>
+<span>    def CheckPoint(self, point):</span>
+<span>        final_nb = [0,0]</span>
+<span></span>
+<span>        for _ in range(100): #magic number from the puzzle</span>
+<span>            final_nb = self.Multiply(final_nb,final_nb)</span>
+<span>            final_nb = self.Divide(final_nb,[100000,100000]) #magic number from the puzzle</span>
+<span>            final_nb = self.Add(final_nb,point)</span>
+<span>        </span>
+<span>            if -1000000 <= final_nb[0] <= 1000000 >= final_nb[1] >= -1000000: #magic number from the puzzle</span>
+<span>                continue</span>
+<span>        </span>
+<span>            return False</span>
+<span>        </span>
+<span>        return True</span>
+<span></span>
+<span>    # i made a text file and asked chatgpt to generate an image from it</span>
+<span>    def EngraveSymbol(self, input, big_grid):</span>
+<span>        top_left = literal_eval(input.split("=")[1])</span>
+<span>        left,top = top_left</span>
+<span></span>
+<span>        bottom_right = self.Add(top_left, [1000,1000])</span>
+<span>        right,bottom = bottom_right</span>
+<span></span>
+<span>        count = 0</span>
+<span></span>
+<span>        step = 1 if big_grid else 10</span>
+<span>#        filename = "symbol.input.pt3.txt" if big_grid else "symbol.input.pt2.txt"</span>
+<span></span>
+<span>        for y in range(top, bottom + 1, step):</span>
+<span>            for x in range(left, right + 1, step):</span>
+<span>                if self.CheckPoint([x,y]):</span>
+<span>                    count += 1</span>
+<span></span>
+<span>#        with open(filename,"w") as f:</span>
+<span>#            print(file=f)</span>
+<span>#            for y in range(top, bottom + 1, step):</span>
+<span>#                for x in range(left, right + 1, step):</span>
+<span>#                    if self.CheckPoint([x,y]):</span>
+<span>#                        count += 1</span>
+<span>#                        print(end="X",file=f)</span>
+<span>#                    else:</span>
+<span>#                        print(end=".",file=f)</span>
+<span>#                print(file=f)</span>
+<span>#            print(file=f, flush = True)</span>
+<span></span>
+<span>        return count</span>
+<span>    </span>
+<span>    def pt1(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.GetFinalNumber(input)</span>
+<span></span>
+<span>    def pt2(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.EngraveSymbol(input, False)</span>
+<span></span>
+<span>    def pt3(self, input):</span>
+<span>        self.debug(input)</span>
+<span></span>
+<span>        return self.EngraveSymbol(input, True)</span>
+<span></span>
+<span>    def part_1(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt1(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("1", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_2(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt2(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("2", res, (end_time - start_time))</span>
+<span></span>
+<span>    def part_3(self):</span>
+<span>        start_time = time.time()</span>
+<span></span>
+<span>        res = self.pt3(self.input)</span>
+<span></span>
+<span>        end_time = time.time()</span>
+<span></span>
+<span>        self.solve("3", res, (end_time - start_time))</span>
+<span></span>
+<span></span>
+<span>if __name__ == "__main__":</span>
+<span>    solution = Solution(1)</span>
+<span>    solution.part_1()</span>
+<span></span>
+<span>    solution = Solution(2)</span>
+<span>    solution.part_2()</span>
+<span></span>
+<span>    solution = Solution(3)</span>
+<span>    solution.part_3()</span>
+<span></span>
+</pre>
